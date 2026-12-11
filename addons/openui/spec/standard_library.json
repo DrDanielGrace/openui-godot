@@ -1,0 +1,1801 @@
+{
+  "id": "openui-standard",
+  "version": "1.0.0",
+  "root": "Stack",
+  "components": {
+    "Stack": {
+      "signature": "Stack(children: any[], direction?: \"row\" | \"column\", gap?: number)",
+      "description": "Lays out children in a column or a row"
+    },
+    "Card": {
+      "signature": "Card(title: string, children: any[], accent?: string)",
+      "description": "A titled surface"
+    },
+    "CardHeader": {
+      "signature": "CardHeader(title: string, subtitle?: string)",
+      "description": "A standalone header"
+    },
+    "Tabs": {
+      "signature": "Tabs(items: TabItem[])",
+      "description": "A tab strip"
+    },
+    "TabItem": {
+      "signature": "TabItem(label: string, children: any[])",
+      "description": "One tab page"
+    },
+    "Accordion": {
+      "signature": "Accordion(items: AccordionItem[])",
+      "description": "Collapsible sections"
+    },
+    "AccordionItem": {
+      "signature": "AccordionItem(title: string, children: any[])",
+      "description": "One accordion section"
+    },
+    "Divider": {
+      "signature": "Divider()",
+      "description": "A hairline rule"
+    },
+    "TextContent": {
+      "signature": "TextContent(text: string, variant?: \"body\" | \"heading\" | \"caption\")",
+      "description": "A run of text"
+    },
+    "Markdown": {
+      "signature": "Markdown(text: string)",
+      "description": "Rich text"
+    },
+    "Callout": {
+      "signature": "Callout(text: string, kind?: \"info\" | \"ok\" | \"warn\" | \"danger\")",
+      "description": "An emphasized note"
+    },
+    "Badge": {
+      "signature": "Badge(text: string, color?: \"gray\" | \"green\" | \"red\" | \"gold\" | \"cobalt\")",
+      "description": "A small label"
+    },
+    "Stat": {
+      "signature": "Stat(label: string, value: any, delta?: any)",
+      "description": "A key figure"
+    },
+    "Metric": {
+      "signature": "Metric(label: string, value: number, unit?: string)",
+      "description": "A numeric readout"
+    },
+    "Progress": {
+      "signature": "Progress(value: number, label?: string)",
+      "description": "A progress bar"
+    },
+    "Table": {
+      "signature": "Table(columns: Col[])",
+      "description": "A data table"
+    },
+    "Col": {
+      "signature": "Col(label: string, data?: any[])",
+      "description": "One table column"
+    },
+    "List": {
+      "signature": "List(items: ListItem[])",
+      "description": "A bulleted list"
+    },
+    "ListItem": {
+      "signature": "ListItem(text: string, icon?: string)",
+      "description": "One list entry"
+    },
+    "TodoList": {
+      "signature": "TodoList(items: any[])",
+      "description": "A checklist"
+    },
+    "CodeBlock": {
+      "signature": "CodeBlock(code: string, lang?: string)",
+      "description": "Monospace code"
+    },
+    "Form": {
+      "signature": "Form(name: string, children: any[])",
+      "description": "Groups inputs under a form name"
+    },
+    "FormControl": {
+      "signature": "FormControl(label: string, children: any[])",
+      "description": "A labeled field row"
+    },
+    "Input": {
+      "signature": "Input(name: string, placeholder?: string, value?: $binding<string>, rules?: {})",
+      "description": "A text field"
+    },
+    "TextArea": {
+      "signature": "TextArea(name: string, placeholder?: string, value?: $binding<string>, rows?: number)",
+      "description": "A multiline field"
+    },
+    "Select": {
+      "signature": "Select(name: string, items: SelectItem[], value?: $binding<string>)",
+      "description": "A dropdown"
+    },
+    "SelectItem": {
+      "signature": "SelectItem(value: string, label: string)",
+      "description": "One option"
+    },
+    "Slider": {
+      "signature": "Slider(name: string, min?: number, max?: number, step?: number, value?: $binding<number>)",
+      "description": "A range input"
+    },
+    "Toggle": {
+      "signature": "Toggle(name: string, label?: string, value?: $binding<boolean>)",
+      "description": "A switch"
+    },
+    "Button": {
+      "signature": "Button(label: string, action?: ActionExpression, variant?: \"primary\" | \"secondary\" | \"danger\")",
+      "description": "A clickable button"
+    },
+    "Buttons": {
+      "signature": "Buttons(children: Button[])",
+      "description": "A row of buttons"
+    },
+    "BarChart": {
+      "signature": "BarChart(title: string, labels: any[], series: any[])",
+      "description": "Vertical bars"
+    },
+    "HorizontalBarChart": {
+      "signature": "HorizontalBarChart(title: string, labels: any[], series: any[])",
+      "description": "Horizontal bars"
+    },
+    "LineChart": {
+      "signature": "LineChart(title: string, labels: any[], series: any[])",
+      "description": "Multi-series lines"
+    },
+    "AreaChart": {
+      "signature": "AreaChart(title: string, labels: any[], series: any[])",
+      "description": "Filled line areas"
+    },
+    "PieChart": {
+      "signature": "PieChart(title: string, labels: any[], values: any[])",
+      "description": "A donut chart"
+    },
+    "RadarChart": {
+      "signature": "RadarChart(title: string, axes: any[], series: any[])",
+      "description": "A spider chart"
+    }
+  },
+  "schema": {
+    "properties": {
+      "Stack": {
+        "$ref": "#/$defs/Stack"
+      },
+      "Card": {
+        "$ref": "#/$defs/Card"
+      },
+      "CardHeader": {
+        "$ref": "#/$defs/CardHeader"
+      },
+      "Tabs": {
+        "$ref": "#/$defs/Tabs"
+      },
+      "TabItem": {
+        "$ref": "#/$defs/TabItem"
+      },
+      "Accordion": {
+        "$ref": "#/$defs/Accordion"
+      },
+      "AccordionItem": {
+        "$ref": "#/$defs/AccordionItem"
+      },
+      "Divider": {
+        "$ref": "#/$defs/Divider"
+      },
+      "TextContent": {
+        "$ref": "#/$defs/TextContent"
+      },
+      "Markdown": {
+        "$ref": "#/$defs/Markdown"
+      },
+      "Callout": {
+        "$ref": "#/$defs/Callout"
+      },
+      "Badge": {
+        "$ref": "#/$defs/Badge"
+      },
+      "Stat": {
+        "$ref": "#/$defs/Stat"
+      },
+      "Metric": {
+        "$ref": "#/$defs/Metric"
+      },
+      "Progress": {
+        "$ref": "#/$defs/Progress"
+      },
+      "Table": {
+        "$ref": "#/$defs/Table"
+      },
+      "Col": {
+        "$ref": "#/$defs/Col"
+      },
+      "List": {
+        "$ref": "#/$defs/List"
+      },
+      "ListItem": {
+        "$ref": "#/$defs/ListItem"
+      },
+      "TodoList": {
+        "$ref": "#/$defs/TodoList"
+      },
+      "CodeBlock": {
+        "$ref": "#/$defs/CodeBlock"
+      },
+      "Form": {
+        "$ref": "#/$defs/Form"
+      },
+      "FormControl": {
+        "$ref": "#/$defs/FormControl"
+      },
+      "Input": {
+        "$ref": "#/$defs/Input"
+      },
+      "TextArea": {
+        "$ref": "#/$defs/TextArea"
+      },
+      "Select": {
+        "$ref": "#/$defs/Select"
+      },
+      "SelectItem": {
+        "$ref": "#/$defs/SelectItem"
+      },
+      "Slider": {
+        "$ref": "#/$defs/Slider"
+      },
+      "Toggle": {
+        "$ref": "#/$defs/Toggle"
+      },
+      "Button": {
+        "$ref": "#/$defs/Button"
+      },
+      "Buttons": {
+        "$ref": "#/$defs/Buttons"
+      },
+      "BarChart": {
+        "$ref": "#/$defs/BarChart"
+      },
+      "HorizontalBarChart": {
+        "$ref": "#/$defs/HorizontalBarChart"
+      },
+      "LineChart": {
+        "$ref": "#/$defs/LineChart"
+      },
+      "AreaChart": {
+        "$ref": "#/$defs/AreaChart"
+      },
+      "PieChart": {
+        "$ref": "#/$defs/PieChart"
+      },
+      "RadarChart": {
+        "$ref": "#/$defs/RadarChart"
+      }
+    },
+    "$defs": {
+      "Stack": {
+        "type": "object",
+        "description": "Lays out children in a column or a row",
+        "properties": {
+          "children": {
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Stack"
+                },
+                {
+                  "$ref": "#/$defs/Card"
+                },
+                {
+                  "$ref": "#/$defs/CardHeader"
+                },
+                {
+                  "$ref": "#/$defs/Tabs"
+                },
+                {
+                  "$ref": "#/$defs/TabItem"
+                },
+                {
+                  "$ref": "#/$defs/Accordion"
+                },
+                {
+                  "$ref": "#/$defs/AccordionItem"
+                },
+                {
+                  "$ref": "#/$defs/Divider"
+                },
+                {
+                  "$ref": "#/$defs/TextContent"
+                },
+                {
+                  "$ref": "#/$defs/Markdown"
+                },
+                {
+                  "$ref": "#/$defs/Callout"
+                },
+                {
+                  "$ref": "#/$defs/Badge"
+                },
+                {
+                  "$ref": "#/$defs/Stat"
+                },
+                {
+                  "$ref": "#/$defs/Metric"
+                },
+                {
+                  "$ref": "#/$defs/Progress"
+                },
+                {
+                  "$ref": "#/$defs/Table"
+                },
+                {
+                  "$ref": "#/$defs/Col"
+                },
+                {
+                  "$ref": "#/$defs/List"
+                },
+                {
+                  "$ref": "#/$defs/ListItem"
+                },
+                {
+                  "$ref": "#/$defs/TodoList"
+                },
+                {
+                  "$ref": "#/$defs/CodeBlock"
+                },
+                {
+                  "$ref": "#/$defs/Form"
+                },
+                {
+                  "$ref": "#/$defs/FormControl"
+                },
+                {
+                  "$ref": "#/$defs/Input"
+                },
+                {
+                  "$ref": "#/$defs/TextArea"
+                },
+                {
+                  "$ref": "#/$defs/Select"
+                },
+                {
+                  "$ref": "#/$defs/SelectItem"
+                },
+                {
+                  "$ref": "#/$defs/Slider"
+                },
+                {
+                  "$ref": "#/$defs/Toggle"
+                },
+                {
+                  "$ref": "#/$defs/Button"
+                },
+                {
+                  "$ref": "#/$defs/Buttons"
+                },
+                {
+                  "$ref": "#/$defs/BarChart"
+                },
+                {
+                  "$ref": "#/$defs/HorizontalBarChart"
+                },
+                {
+                  "$ref": "#/$defs/LineChart"
+                },
+                {
+                  "$ref": "#/$defs/AreaChart"
+                },
+                {
+                  "$ref": "#/$defs/PieChart"
+                },
+                {
+                  "$ref": "#/$defs/RadarChart"
+                }
+              ]
+            }
+          },
+          "direction": {
+            "type": "string",
+            "enum": [
+              "row",
+              "column"
+            ]
+          },
+          "gap": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "children"
+        ]
+      },
+      "Card": {
+        "type": "object",
+        "description": "A titled surface",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "children": {
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Stack"
+                },
+                {
+                  "$ref": "#/$defs/Card"
+                },
+                {
+                  "$ref": "#/$defs/CardHeader"
+                },
+                {
+                  "$ref": "#/$defs/Tabs"
+                },
+                {
+                  "$ref": "#/$defs/TabItem"
+                },
+                {
+                  "$ref": "#/$defs/Accordion"
+                },
+                {
+                  "$ref": "#/$defs/AccordionItem"
+                },
+                {
+                  "$ref": "#/$defs/Divider"
+                },
+                {
+                  "$ref": "#/$defs/TextContent"
+                },
+                {
+                  "$ref": "#/$defs/Markdown"
+                },
+                {
+                  "$ref": "#/$defs/Callout"
+                },
+                {
+                  "$ref": "#/$defs/Badge"
+                },
+                {
+                  "$ref": "#/$defs/Stat"
+                },
+                {
+                  "$ref": "#/$defs/Metric"
+                },
+                {
+                  "$ref": "#/$defs/Progress"
+                },
+                {
+                  "$ref": "#/$defs/Table"
+                },
+                {
+                  "$ref": "#/$defs/Col"
+                },
+                {
+                  "$ref": "#/$defs/List"
+                },
+                {
+                  "$ref": "#/$defs/ListItem"
+                },
+                {
+                  "$ref": "#/$defs/TodoList"
+                },
+                {
+                  "$ref": "#/$defs/CodeBlock"
+                },
+                {
+                  "$ref": "#/$defs/Form"
+                },
+                {
+                  "$ref": "#/$defs/FormControl"
+                },
+                {
+                  "$ref": "#/$defs/Input"
+                },
+                {
+                  "$ref": "#/$defs/TextArea"
+                },
+                {
+                  "$ref": "#/$defs/Select"
+                },
+                {
+                  "$ref": "#/$defs/SelectItem"
+                },
+                {
+                  "$ref": "#/$defs/Slider"
+                },
+                {
+                  "$ref": "#/$defs/Toggle"
+                },
+                {
+                  "$ref": "#/$defs/Button"
+                },
+                {
+                  "$ref": "#/$defs/Buttons"
+                },
+                {
+                  "$ref": "#/$defs/BarChart"
+                },
+                {
+                  "$ref": "#/$defs/HorizontalBarChart"
+                },
+                {
+                  "$ref": "#/$defs/LineChart"
+                },
+                {
+                  "$ref": "#/$defs/AreaChart"
+                },
+                {
+                  "$ref": "#/$defs/PieChart"
+                },
+                {
+                  "$ref": "#/$defs/RadarChart"
+                }
+              ]
+            }
+          },
+          "accent": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "children"
+        ]
+      },
+      "CardHeader": {
+        "type": "object",
+        "description": "A standalone header",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "subtitle": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "title"
+        ]
+      },
+      "Tabs": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/TabItem"
+            }
+          }
+        },
+        "required": [
+          "items"
+        ]
+      },
+      "TabItem": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string"
+          },
+          "children": {
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Stack"
+                },
+                {
+                  "$ref": "#/$defs/Card"
+                },
+                {
+                  "$ref": "#/$defs/CardHeader"
+                },
+                {
+                  "$ref": "#/$defs/Tabs"
+                },
+                {
+                  "$ref": "#/$defs/TabItem"
+                },
+                {
+                  "$ref": "#/$defs/Accordion"
+                },
+                {
+                  "$ref": "#/$defs/AccordionItem"
+                },
+                {
+                  "$ref": "#/$defs/Divider"
+                },
+                {
+                  "$ref": "#/$defs/TextContent"
+                },
+                {
+                  "$ref": "#/$defs/Markdown"
+                },
+                {
+                  "$ref": "#/$defs/Callout"
+                },
+                {
+                  "$ref": "#/$defs/Badge"
+                },
+                {
+                  "$ref": "#/$defs/Stat"
+                },
+                {
+                  "$ref": "#/$defs/Metric"
+                },
+                {
+                  "$ref": "#/$defs/Progress"
+                },
+                {
+                  "$ref": "#/$defs/Table"
+                },
+                {
+                  "$ref": "#/$defs/Col"
+                },
+                {
+                  "$ref": "#/$defs/List"
+                },
+                {
+                  "$ref": "#/$defs/ListItem"
+                },
+                {
+                  "$ref": "#/$defs/TodoList"
+                },
+                {
+                  "$ref": "#/$defs/CodeBlock"
+                },
+                {
+                  "$ref": "#/$defs/Form"
+                },
+                {
+                  "$ref": "#/$defs/FormControl"
+                },
+                {
+                  "$ref": "#/$defs/Input"
+                },
+                {
+                  "$ref": "#/$defs/TextArea"
+                },
+                {
+                  "$ref": "#/$defs/Select"
+                },
+                {
+                  "$ref": "#/$defs/SelectItem"
+                },
+                {
+                  "$ref": "#/$defs/Slider"
+                },
+                {
+                  "$ref": "#/$defs/Toggle"
+                },
+                {
+                  "$ref": "#/$defs/Button"
+                },
+                {
+                  "$ref": "#/$defs/Buttons"
+                },
+                {
+                  "$ref": "#/$defs/BarChart"
+                },
+                {
+                  "$ref": "#/$defs/HorizontalBarChart"
+                },
+                {
+                  "$ref": "#/$defs/LineChart"
+                },
+                {
+                  "$ref": "#/$defs/AreaChart"
+                },
+                {
+                  "$ref": "#/$defs/PieChart"
+                },
+                {
+                  "$ref": "#/$defs/RadarChart"
+                }
+              ]
+            }
+          }
+        },
+        "required": [
+          "label",
+          "children"
+        ]
+      },
+      "Accordion": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/AccordionItem"
+            }
+          }
+        },
+        "required": [
+          "items"
+        ]
+      },
+      "AccordionItem": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "children": {
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Stack"
+                },
+                {
+                  "$ref": "#/$defs/Card"
+                },
+                {
+                  "$ref": "#/$defs/CardHeader"
+                },
+                {
+                  "$ref": "#/$defs/Tabs"
+                },
+                {
+                  "$ref": "#/$defs/TabItem"
+                },
+                {
+                  "$ref": "#/$defs/Accordion"
+                },
+                {
+                  "$ref": "#/$defs/AccordionItem"
+                },
+                {
+                  "$ref": "#/$defs/Divider"
+                },
+                {
+                  "$ref": "#/$defs/TextContent"
+                },
+                {
+                  "$ref": "#/$defs/Markdown"
+                },
+                {
+                  "$ref": "#/$defs/Callout"
+                },
+                {
+                  "$ref": "#/$defs/Badge"
+                },
+                {
+                  "$ref": "#/$defs/Stat"
+                },
+                {
+                  "$ref": "#/$defs/Metric"
+                },
+                {
+                  "$ref": "#/$defs/Progress"
+                },
+                {
+                  "$ref": "#/$defs/Table"
+                },
+                {
+                  "$ref": "#/$defs/Col"
+                },
+                {
+                  "$ref": "#/$defs/List"
+                },
+                {
+                  "$ref": "#/$defs/ListItem"
+                },
+                {
+                  "$ref": "#/$defs/TodoList"
+                },
+                {
+                  "$ref": "#/$defs/CodeBlock"
+                },
+                {
+                  "$ref": "#/$defs/Form"
+                },
+                {
+                  "$ref": "#/$defs/FormControl"
+                },
+                {
+                  "$ref": "#/$defs/Input"
+                },
+                {
+                  "$ref": "#/$defs/TextArea"
+                },
+                {
+                  "$ref": "#/$defs/Select"
+                },
+                {
+                  "$ref": "#/$defs/SelectItem"
+                },
+                {
+                  "$ref": "#/$defs/Slider"
+                },
+                {
+                  "$ref": "#/$defs/Toggle"
+                },
+                {
+                  "$ref": "#/$defs/Button"
+                },
+                {
+                  "$ref": "#/$defs/Buttons"
+                },
+                {
+                  "$ref": "#/$defs/BarChart"
+                },
+                {
+                  "$ref": "#/$defs/HorizontalBarChart"
+                },
+                {
+                  "$ref": "#/$defs/LineChart"
+                },
+                {
+                  "$ref": "#/$defs/AreaChart"
+                },
+                {
+                  "$ref": "#/$defs/PieChart"
+                },
+                {
+                  "$ref": "#/$defs/RadarChart"
+                }
+              ]
+            }
+          }
+        },
+        "required": [
+          "title",
+          "children"
+        ]
+      },
+      "Divider": {
+        "type": "object",
+        "properties": {},
+        "required": []
+      },
+      "TextContent": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string"
+          },
+          "variant": {
+            "type": "string",
+            "enum": [
+              "body",
+              "heading",
+              "caption"
+            ]
+          }
+        },
+        "required": [
+          "text"
+        ]
+      },
+      "Markdown": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ]
+      },
+      "Callout": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "info",
+              "ok",
+              "warn",
+              "danger"
+            ]
+          }
+        },
+        "required": [
+          "text"
+        ]
+      },
+      "Badge": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string"
+          },
+          "color": {
+            "type": "string",
+            "enum": [
+              "gray",
+              "green",
+              "red",
+              "gold",
+              "cobalt"
+            ]
+          }
+        },
+        "required": [
+          "text"
+        ]
+      },
+      "Stat": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string"
+          },
+          "value": {},
+          "delta": {},
+          "unit": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "label",
+          "value"
+        ]
+      },
+      "Metric": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string"
+          },
+          "value": {
+            "type": "number"
+          },
+          "unit": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "label",
+          "value"
+        ]
+      },
+      "Progress": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "number"
+          },
+          "label": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "value"
+        ]
+      },
+      "Table": {
+        "type": "object",
+        "properties": {
+          "columns": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/Col"
+            }
+          }
+        },
+        "required": [
+          "columns"
+        ]
+      },
+      "Col": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string"
+          },
+          "data": {
+            "type": "array"
+          }
+        },
+        "required": [
+          "label"
+        ]
+      },
+      "List": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/ListItem"
+            }
+          }
+        },
+        "required": [
+          "items"
+        ]
+      },
+      "ListItem": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string"
+          },
+          "icon": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ]
+      },
+      "TodoList": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ]
+      },
+      "CodeBlock": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "lang": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code"
+        ]
+      },
+      "Form": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "children": {
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Stack"
+                },
+                {
+                  "$ref": "#/$defs/Card"
+                },
+                {
+                  "$ref": "#/$defs/CardHeader"
+                },
+                {
+                  "$ref": "#/$defs/Tabs"
+                },
+                {
+                  "$ref": "#/$defs/TabItem"
+                },
+                {
+                  "$ref": "#/$defs/Accordion"
+                },
+                {
+                  "$ref": "#/$defs/AccordionItem"
+                },
+                {
+                  "$ref": "#/$defs/Divider"
+                },
+                {
+                  "$ref": "#/$defs/TextContent"
+                },
+                {
+                  "$ref": "#/$defs/Markdown"
+                },
+                {
+                  "$ref": "#/$defs/Callout"
+                },
+                {
+                  "$ref": "#/$defs/Badge"
+                },
+                {
+                  "$ref": "#/$defs/Stat"
+                },
+                {
+                  "$ref": "#/$defs/Metric"
+                },
+                {
+                  "$ref": "#/$defs/Progress"
+                },
+                {
+                  "$ref": "#/$defs/Table"
+                },
+                {
+                  "$ref": "#/$defs/Col"
+                },
+                {
+                  "$ref": "#/$defs/List"
+                },
+                {
+                  "$ref": "#/$defs/ListItem"
+                },
+                {
+                  "$ref": "#/$defs/TodoList"
+                },
+                {
+                  "$ref": "#/$defs/CodeBlock"
+                },
+                {
+                  "$ref": "#/$defs/Form"
+                },
+                {
+                  "$ref": "#/$defs/FormControl"
+                },
+                {
+                  "$ref": "#/$defs/Input"
+                },
+                {
+                  "$ref": "#/$defs/TextArea"
+                },
+                {
+                  "$ref": "#/$defs/Select"
+                },
+                {
+                  "$ref": "#/$defs/SelectItem"
+                },
+                {
+                  "$ref": "#/$defs/Slider"
+                },
+                {
+                  "$ref": "#/$defs/Toggle"
+                },
+                {
+                  "$ref": "#/$defs/Button"
+                },
+                {
+                  "$ref": "#/$defs/Buttons"
+                },
+                {
+                  "$ref": "#/$defs/BarChart"
+                },
+                {
+                  "$ref": "#/$defs/HorizontalBarChart"
+                },
+                {
+                  "$ref": "#/$defs/LineChart"
+                },
+                {
+                  "$ref": "#/$defs/AreaChart"
+                },
+                {
+                  "$ref": "#/$defs/PieChart"
+                },
+                {
+                  "$ref": "#/$defs/RadarChart"
+                }
+              ]
+            }
+          }
+        },
+        "required": [
+          "name",
+          "children"
+        ]
+      },
+      "FormControl": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string"
+          },
+          "children": {
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Stack"
+                },
+                {
+                  "$ref": "#/$defs/Card"
+                },
+                {
+                  "$ref": "#/$defs/CardHeader"
+                },
+                {
+                  "$ref": "#/$defs/Tabs"
+                },
+                {
+                  "$ref": "#/$defs/TabItem"
+                },
+                {
+                  "$ref": "#/$defs/Accordion"
+                },
+                {
+                  "$ref": "#/$defs/AccordionItem"
+                },
+                {
+                  "$ref": "#/$defs/Divider"
+                },
+                {
+                  "$ref": "#/$defs/TextContent"
+                },
+                {
+                  "$ref": "#/$defs/Markdown"
+                },
+                {
+                  "$ref": "#/$defs/Callout"
+                },
+                {
+                  "$ref": "#/$defs/Badge"
+                },
+                {
+                  "$ref": "#/$defs/Stat"
+                },
+                {
+                  "$ref": "#/$defs/Metric"
+                },
+                {
+                  "$ref": "#/$defs/Progress"
+                },
+                {
+                  "$ref": "#/$defs/Table"
+                },
+                {
+                  "$ref": "#/$defs/Col"
+                },
+                {
+                  "$ref": "#/$defs/List"
+                },
+                {
+                  "$ref": "#/$defs/ListItem"
+                },
+                {
+                  "$ref": "#/$defs/TodoList"
+                },
+                {
+                  "$ref": "#/$defs/CodeBlock"
+                },
+                {
+                  "$ref": "#/$defs/Form"
+                },
+                {
+                  "$ref": "#/$defs/FormControl"
+                },
+                {
+                  "$ref": "#/$defs/Input"
+                },
+                {
+                  "$ref": "#/$defs/TextArea"
+                },
+                {
+                  "$ref": "#/$defs/Select"
+                },
+                {
+                  "$ref": "#/$defs/SelectItem"
+                },
+                {
+                  "$ref": "#/$defs/Slider"
+                },
+                {
+                  "$ref": "#/$defs/Toggle"
+                },
+                {
+                  "$ref": "#/$defs/Button"
+                },
+                {
+                  "$ref": "#/$defs/Buttons"
+                },
+                {
+                  "$ref": "#/$defs/BarChart"
+                },
+                {
+                  "$ref": "#/$defs/HorizontalBarChart"
+                },
+                {
+                  "$ref": "#/$defs/LineChart"
+                },
+                {
+                  "$ref": "#/$defs/AreaChart"
+                },
+                {
+                  "$ref": "#/$defs/PieChart"
+                },
+                {
+                  "$ref": "#/$defs/RadarChart"
+                }
+              ]
+            }
+          }
+        },
+        "required": [
+          "label",
+          "children"
+        ]
+      },
+      "Input": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "placeholder": {
+            "type": "string"
+          },
+          "value": {
+            "type": "string"
+          },
+          "rules": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "name"
+        ]
+      },
+      "TextArea": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "placeholder": {
+            "type": "string"
+          },
+          "value": {
+            "type": "string"
+          },
+          "rows": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "name"
+        ]
+      },
+      "Select": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/SelectItem"
+            }
+          },
+          "value": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "items"
+        ]
+      },
+      "SelectItem": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "value",
+          "label"
+        ]
+      },
+      "Slider": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "min": {
+            "type": "number"
+          },
+          "max": {
+            "type": "number"
+          },
+          "step": {
+            "type": "number"
+          },
+          "value": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "name"
+        ]
+      },
+      "Toggle": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "value": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "name"
+        ]
+      },
+      "Button": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string"
+          },
+          "action": {
+            "$ref": "#/$defs/ActionExpression"
+          },
+          "variant": {
+            "type": "string",
+            "enum": [
+              "primary",
+              "secondary",
+              "danger"
+            ]
+          },
+          "share": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/CopyToClipboard"
+              },
+              {
+                "$ref": "#/$defs/OpenUrl"
+              }
+            ]
+          }
+        },
+        "required": [
+          "label"
+        ]
+      },
+      "Buttons": {
+        "type": "object",
+        "properties": {
+          "children": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/Button"
+            }
+          }
+        },
+        "required": [
+          "children"
+        ]
+      },
+      "BarChart": {
+        "type": "object",
+        "properties": {
+          "labels": {
+            "type": "array"
+          },
+          "series": {
+            "type": "array"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "labels",
+          "series"
+        ]
+      },
+      "HorizontalBarChart": {
+        "type": "object",
+        "properties": {
+          "labels": {
+            "type": "array"
+          },
+          "series": {
+            "type": "array"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "labels",
+          "series"
+        ]
+      },
+      "LineChart": {
+        "type": "object",
+        "properties": {
+          "labels": {
+            "type": "array"
+          },
+          "series": {
+            "type": "array"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "labels",
+          "series"
+        ]
+      },
+      "AreaChart": {
+        "type": "object",
+        "properties": {
+          "labels": {
+            "type": "array"
+          },
+          "series": {
+            "type": "array"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "labels",
+          "series"
+        ]
+      },
+      "PieChart": {
+        "type": "object",
+        "properties": {
+          "labels": {
+            "type": "array"
+          },
+          "values": {
+            "type": "array"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "labels",
+          "values"
+        ]
+      },
+      "RadarChart": {
+        "type": "object",
+        "properties": {
+          "axes": {
+            "type": "array"
+          },
+          "series": {
+            "type": "array"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "axes",
+          "series"
+        ]
+      },
+      "ActionExpression": {
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "open_url"
+              },
+              "url": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "type",
+              "url"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "continue_conversation"
+              },
+              "context": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string"
+              },
+              "params": {
+                "type": "object"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          }
+        ]
+      },
+      "OpenUrl": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "open_url"
+          },
+          "url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "url"
+        ]
+      },
+      "CopyToClipboard": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "CopyToClipboard"
+          },
+          "params": {
+            "type": "object",
+            "properties": {
+              "text": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "text"
+            ]
+          }
+        },
+        "required": [
+          "type",
+          "params"
+        ]
+      }
+    },
+    "actions": {
+      "CopyToClipboard": {
+        "description": "Copies text to the clipboard",
+        "params": {
+          "type": "object",
+          "properties": {
+            "text": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "text"
+          ]
+        }
+      },
+      "SetWorldLight": {
+        "description": "Sets the world lighting mode",
+        "params": {
+          "type": "object",
+          "properties": {
+            "mode": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "mode"
+          ]
+        }
+      },
+      "SetCamera": {
+        "description": "Moves the camera to a preset",
+        "params": {
+          "type": "object",
+          "properties": {
+            "preset": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "preset"
+          ]
+        }
+      },
+      "SetThrusters": {
+        "description": "Sets thruster power 0-100",
+        "params": {
+          "type": "object",
+          "properties": {
+            "power": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "power"
+          ]
+        }
+      },
+      "SetAlertMode": {
+        "description": "Switches hangar alert mode",
+        "params": {
+          "type": "object",
+          "properties": {
+            "mode": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "mode"
+          ]
+        }
+      },
+      "SetHullTone": {
+        "description": "Repaints the hull",
+        "params": {
+          "type": "object",
+          "properties": {
+            "tone": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "tone"
+          ]
+        }
+      },
+      "SpawnProbe": {
+        "description": "Launches a probe",
+        "params": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "name"
+          ]
+        }
+      }
+    }
+  },
+  "actions": {
+    "CopyToClipboard": {
+      "signature": "CopyToClipboard(text: string)",
+      "description": "Copies text to the clipboard"
+    },
+    "SetWorldLight": {
+      "signature": "SetWorldLight(mode: string)",
+      "description": "Sets the world lighting mode"
+    },
+    "SetCamera": {
+      "signature": "SetCamera(preset: string)",
+      "description": "Moves the camera to a preset"
+    },
+    "SetThrusters": {
+      "signature": "SetThrusters(power: number)",
+      "description": "Sets thruster power"
+    },
+    "SetAlertMode": {
+      "signature": "SetAlertMode(mode: string)",
+      "description": "Switches hangar alert mode"
+    },
+    "SetHullTone": {
+      "signature": "SetHullTone(tone: string)",
+      "description": "Repaints the hull"
+    },
+    "SpawnProbe": {
+      "signature": "SpawnProbe(name: string)",
+      "description": "Launches a probe"
+    }
+  }
+}

@@ -1,0 +1,30 @@
+// OpenUI Lang 1.0 — Preset 4: Live AI Prompt fallback stream
+// Prompt-matched demo program when no gateway key is configured.
+
+$orbit_inclination = 51.6
+$readiness = 87
+
+root = Stack([
+  Card("MISSION UPLINK", [
+    CardHeader("OPENVI GATEWAY", "Streaming OpenUI Lang 1.0 → native Godot UI"),
+    Callout("No API key found — this is a prompt-matched local stream. Drop THESYS_API_KEY / OPENAI_API_KEY / OLLAMA_URL in .env for a live model.", "warn"),
+    Stack([
+      Stat("ORBIT INC", $orbit_inclination, "", "deg"),
+      Stat("READINESS", $readiness, "", "%"),
+      Badge("UPLINK LIVE", "green")
+    ], "row", 14),
+    Progress($readiness, "Launch readiness"),
+    Divider(),
+    LineChart(["00:00", "00:15", "00:30", "00:45", "01:00"], [
+      {name: "Downlink Mb/s", data: [18, 24, 21, 30, 27]},
+      {name: "Uplink Mb/s", data: [9, 12, 11, 15, 14]}
+    ], "Telemetry Snapshot"),
+    Form("uplink", [
+      Input("Query", "Ask the gateway anything…"),
+      Buttons([
+        Button("Transmit", @ToAssistant("Mission uplink query"), "primary"),
+        Button("Open Docs", @OpenUrl("https://docs.thesys.dev"))
+      ])
+    ])
+  ])
+])

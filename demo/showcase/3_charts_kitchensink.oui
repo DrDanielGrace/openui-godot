@@ -1,0 +1,70 @@
+// OpenUI Lang 1.0 — Preset 3: Native Vector Charts & Kitchen Sink
+// All 6 _draw() vector charts + Tabs, Accordion, Table, TodoList, Form, CodeBlock.
+
+$sortie_count = 12
+
+root = Stack([
+  CardHeader("FLIGHT OPS TELEMETRY", "Six native anti-aliased _draw() vector charts — zero chart libraries"),
+  Tabs([
+    TabItem("Charts", [
+      Stack([
+        BarChart(["W1", "W2", "W3", "W4"], [
+          {name: "Alpha", data: [4, 7, 5, 9]},
+          {name: "Bravo", data: [6, 3, 8, 6]}
+        ], "Sorties / Week"),
+        PieChart(["Hydrogen", "IonoPlasma", "Helium-3"], [52, 31, 17], "Fuel Mix")
+      ], "row", 12),
+      Stack([
+        LineChart(["T-0", "T+10", "T+20", "T+30", "T+40"], [
+          {name: "Actual", data: [0, 42, 78, 96, 104]},
+          {name: "Envelope", data: [0, 45, 80, 100, 110]}
+        ], "Velocity Envelope"),
+        AreaChart(["Idle", "Climb", "Cruise", "Burn"], [
+          {name: "Hull degC", data: [18, 64, 47, 82]}
+        ], "Thermal Load")
+      ], "row", 12),
+      Stack([
+        HorizontalBarChart(["Pilot", "Nav", "Eng", "Comms"], [
+          {name: "Score", data: [92, 78, 88, 70]}
+        ], "Crew Readiness"),
+        RadarChart(["Damage", "Speed", "Shield", "Range", "Agility"], [
+          {name: "CG-77", data: [72, 88, 64, 77, 90]}
+        ], "Interceptor Profile")
+      ], "row", 12)
+    ]),
+    TabItem("Ops", [
+      Accordion([
+        AccordionItem("Pre-flight checklist", [
+          TodoList([
+            {text: "Thruster plume calibration", done: true},
+            {text: "Holoscreen alignment", done: true},
+            {text: "Probe bay restock", done: false},
+            {text: "ACES tonemap LUT verify", done: false}
+          ])
+        ]),
+        AccordionItem("Manifest", [
+          Table([
+            Col("Item", ["Fuel cells", "O2 scrubbers", "Probe drones"]),
+            Col("Qty", [48, 12, 6]),
+            Col("Status", ["OK", "OK", "LOW"])
+          ])
+        ])
+      ]),
+      Form("log", [
+        FormControl("FLIGHT LOG", [
+          Input("Entry", "Log a sortie note…"),
+          Toggle("Auto-log telemetry", "Auto-log telemetry", true)
+        ])
+      ])
+    ]),
+    TabItem("Spec", [
+      Markdown("## OpenUI Lang 1.0\nThis deck was **streamed token-by-token** into a pure GDScript parser running inside Godot 4.8 — `zero` JavaScript."),
+      CodeBlock("$power = 88\nroot = Stack([\n  Slider(\"Thrusters\", 0, 100, 1, $power)\n])", "openui"),
+      List([
+        ListItem("64/64 Level-1 conformance fixtures", "✅"),
+        ListItem("12/12 Level-2 interaction fixtures", "✅"),
+        ListItem("100% GDScript — no bridge", "🛠")
+      ])
+    ])
+  ])
+])

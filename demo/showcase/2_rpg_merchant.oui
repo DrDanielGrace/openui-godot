@@ -1,0 +1,44 @@
+// OpenUI Lang 1.0 — Preset 2: RPG Merchant & Loadout HUD
+// Reactive $credits, Buy/Equip actions, RadarChart stats, comparison table.
+
+$credits = 420
+$equipped = "Ion Lance"
+
+root = Stack([
+  Card("STARDOCK MERCHANT", [
+    CardHeader("Quartermaster Nyx", "Ship modules · Dock 7 · prices in credits"),
+    Stack([
+      Stat("CREDITS", $credits, "", "cr"),
+      Badge($equipped, "green")
+    ], "row", 14),
+    Divider(),
+    Table([
+      Col("Module", ["Ion Lance", "Vortex Shield", "Nova Drive", "Phase Cloak"]),
+      Col("Price", [120, 180, 260, 340]),
+      Col("Power", [62, 40, 88, 55])
+    ]),
+    RadarChart(["Damage", "Speed", "Shield", "Range", "Agility"], [
+      {name: "Ion Lance", data: [85, 60, 40, 70, 75]},
+      {name: "Nova Drive", data: [40, 95, 55, 60, 65]},
+      {name: "Vortex Shield", data: [30, 45, 98, 50, 40]}
+    ], "Loadout Comparison"),
+    Form("merchant", [
+      FormControl("MODULE", [
+        Select("Module", [
+          SelectItem("Ion Lance", "Ion Lance · 120cr"),
+          SelectItem("Vortex Shield", "Vortex Shield · 180cr"),
+          SelectItem("Nova Drive", "Nova Drive · 260cr"),
+          SelectItem("Phase Cloak", "Phase Cloak · 340cr")
+        ], $equipped)
+      ]),
+      Input("Callsign", "Name your interceptor…", "CG-77"),
+      Buttons([
+        Button("Buy Ion Lance", @Set($credits, $credits - 120), "primary"),
+        Button("Equip Vortex", @Set($equipped, "Vortex Shield")),
+        Button("Sell Scrap +60", @Set($credits, $credits + 60)),
+        Button("Request Quote", @ToAssistant("Quote me the Nova Drive loadout", $credits))
+      ])
+    ]),
+    Callout("Buy drops $credits live — the Stat, badge and your form state all update from one reactive store.", "ok")
+  ])
+])
