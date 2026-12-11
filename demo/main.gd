@@ -11,10 +11,10 @@ const DemoStreamer = preload("res://addons/openui/net/openui_demo_streamer.gd")
 const Gateway = preload("res://addons/openui/net/openui_gateway_client.gd")
 
 const PRESETS = [
-	{"label": "1 · 3D Hangar World Director", "file": "res://demo/showcase/1_hangar_director.oui"},
-	{"label": "2 · RPG Merchant & Loadout HUD", "file": "res://demo/showcase/2_rpg_merchant.oui"},
-	{"label": "3 · Native Vector Charts & Kitchen Sink", "file": "res://demo/showcase/3_charts_kitchensink.oui"},
-	{"label": "4 · Live AI Prompt", "file": "res://demo/showcase/4_ai_prompt.oui"},
+	{"label": "1 · 3D Planet Studio", "file": "res://demo/showcase/1_hangar_director.oui"},
+	{"label": "2 · Game Shop HUD", "file": "res://demo/showcase/2_rpg_merchant.oui"},
+	{"label": "3 · Live Vector Charts", "file": "res://demo/showcase/3_charts_kitchensink.oui"},
+	{"label": "4 · AI Prompt", "file": "res://demo/showcase/4_ai_prompt.oui"},
 ]
 const SURFACE_MODES = ["Dual 2D + 3D", "3D Holoscreen Focus", "2D HUD Focus"]
 
@@ -27,6 +27,7 @@ var gateway: Node
 var inspector: PanelContainer
 var inspector_src: RichTextLabel
 var stats_lbl: Label
+var hint_status: Label
 var prompt_bar: HBoxContainer
 var prompt_edit: LineEdit
 var surface_opt: OptionButton
@@ -43,6 +44,7 @@ func _ready() -> void:
 	_build_dock()
 	_build_inspector()
 	_build_prompt_bar()
+	_build_hint_bar()
 	streamer = DemoStreamer.new()
 	streamer.chunk_received.connect(_on_chunk)
 	streamer.stream_finished.connect(func(_ok): _on_stream_end())
@@ -76,7 +78,7 @@ func _build_top_bar() -> void:
 	var bar = PanelContainer.new()
 	bar.add_theme_stylebox_override("panel", UITheme.flat(Color(UITheme.INSET, 0.9), 0, UITheme.BORDER, 1))
 	bar.set_anchors_preset(Control.PRESET_TOP_WIDE)
-	bar.custom_minimum_size.y = 46
+	bar.custom_minimum_size.y = 52
 	add_child(bar)
 	var hb = HBoxContainer.new()
 	hb.add_theme_constant_override("separation", 8)
@@ -84,7 +86,7 @@ func _build_top_bar() -> void:
 
 	var brand = Label.new()
 	brand.text = "◈ openui-godot"
-	brand.add_theme_font_size_override("font_size", 15)
+	brand.add_theme_font_size_override("font_size", 17)
 	brand.add_theme_color_override("font_color", UITheme.GOLD)
 	hb.add_child(brand)
 	var sep = VSeparator.new()
@@ -105,10 +107,10 @@ func _build_top_bar() -> void:
 	mode_btn.item_selected.connect(_apply_surface_mode)
 	hb.add_child(mode_btn)
 
-	var insp = _pill("<> OpenUI Lang")
+	var insp = _pill("<> Code")
 	insp.pressed.connect(func(): inspector.visible = not inspector.visible)
 	hb.add_child(insp)
-	var replay = _pill("⟳ Replay Stream")
+	var replay = _pill("⟳ Replay")
 	replay.pressed.connect(_replay)
 	hb.add_child(replay)
 
@@ -118,9 +120,9 @@ func _build_dock() -> void:
 	dock.add_theme_stylebox_override("panel", UITheme.flat(Color(UITheme.INSET, 0.82), 0, Color(1, 1, 1, 0)))
 	dock.set_anchors_preset(Control.PRESET_RIGHT_WIDE)
 	dock.anchor_top = 0.0
-	dock.offset_top = 46
-	dock.offset_left = -460
-	dock.custom_minimum_size.x = 460
+	dock.offset_top = 52
+	dock.offset_left = -380
+	dock.custom_minimum_size.x = 380
 	add_child(dock)
 	var scroll = ScrollContainer.new()
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -138,9 +140,9 @@ func _build_inspector() -> void:
 	inspector.add_theme_stylebox_override("panel", UITheme.flat(Color(UITheme.CANVAS, 0.94), 10, UITheme.BORDER, 1))
 	inspector.set_anchors_preset(Control.PRESET_LEFT_WIDE)
 	inspector.anchor_top = 0.0
-	inspector.offset_top = 46
-	inspector.custom_minimum_size.x = 360
-	inspector.visible = false
+	inspector.offset_top = 52
+	inspector.custom_minimum_size.x = 320
+	inspector.visible = true
 	add_child(inspector)
 	var vb = VBoxContainer.new()
 	inspector.add_child(vb)
@@ -159,7 +161,7 @@ func _build_inspector() -> void:
 func _build_prompt_bar() -> void:
 	prompt_bar = HBoxContainer.new()
 	prompt_bar.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
-	prompt_bar.offset_top = -52
+	prompt_bar.offset_top = -96
 	prompt_bar.offset_left = 16
 	prompt_bar.offset_right = -16
 	prompt_bar.add_theme_constant_override("separation", 8)
@@ -244,6 +246,32 @@ func _replay() -> void:
 		_start_stream(_load_program(current_file))
 
 
+func _build_hint_bar() -> void:
+	var bar = PanelContainer.new()
+	bar.add_theme_stylebox_override("panel", UITheme.flat(Color(UITheme.INSET, 0.85), 10, UITheme.BORDER, 1, false, 10))
+	bar.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	bar.offset_top = -46
+	bar.offset_bottom = -10
+	bar.offset_left = -270
+	bar.offset_right = 270
+	add_child(bar)
+	var vb = VBoxContainer.new()
+	vb.add_theme_constant_override("separation", 2)
+	bar.add_child(vb)
+	hint_status = Label.new()
+	hint_status.text = "⚡ Streaming OpenUI Lang 1.0 → 36 Native Godot Controls · 64/64 + 12/12 Spec"
+	hint_status.add_theme_font_size_override("font_size", 12)
+	hint_status.add_theme_color_override("font_color", UITheme.EMERALD)
+	hint_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	vb.add_child(hint_status)
+	var hint = Label.new()
+	hint.text = "Drag right-click to orbit · Click the glowing 3D screen directly!"
+	hint.add_theme_font_size_override("font_size", 11)
+	hint.add_theme_color_override("font_color", UITheme.MUTED)
+	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	vb.add_child(hint)
+
+
 func _on_chunk(delta: String) -> void:
 	_source_text += delta
 	renderer2d.push_chunk(delta)
@@ -270,6 +298,11 @@ func _on_parse_updated(stats: Dictionary) -> void:
 		stats.get("errors", 0),
 		" · streaming" if stats.get("streaming", false) else "",
 	]
+	if hint_status != null:
+		hint_status.text = "⚡ %s OpenUI Lang 1.0 → 36 Native Godot Controls · %d FPS" % [
+			"Streaming" if stats.get("streaming", false) else "Rendered",
+			Engine.get_frames_per_second(),
+		]
 
 
 func _apply_surface_mode(i: int) -> void:
@@ -277,11 +310,11 @@ func _apply_surface_mode(i: int) -> void:
 	match i:
 		0:  # Dual
 			dock.visible = true
-			dock.custom_minimum_size.x = 460
-			dock.offset_left = -460
+			dock.custom_minimum_size.x = 380
+			dock.offset_left = -380
 		1:  # 3D holoscreen focus
 			dock.visible = false
-			world.apply_camera_preset("holo")
+			world.apply_camera_preset("zoom")
 		2:  # 2D HUD focus
 			dock.visible = true
 			dock.custom_minimum_size.x = 620

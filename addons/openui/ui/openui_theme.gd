@@ -60,10 +60,11 @@ static func accent_bar(color: Color) -> StyleBoxFlat:
 
 static func build() -> Theme:
 	var t = Theme.new()
+	t.default_font_size = 15
 
 	# Panels / cards.
-	t.set_stylebox("panel", "PanelContainer", flat(CARD, 14, BORDER, 1, true))
-	t.set_stylebox("panel", "Panel", flat(CARD, 14, BORDER, 1, false))
+	t.set_stylebox("panel", "PanelContainer", flat(CARD, 14, BORDER, 1, true, 16))
+	t.set_stylebox("panel", "Panel", flat(CARD, 14, BORDER, 1, false, 16))
 
 	# Buttons.
 	t.set_color("font_color", "Button", TEXT)
@@ -71,11 +72,17 @@ static func build() -> Theme:
 	t.set_color("font_pressed_color", "Button", TEXT)
 	t.set_color("font_focus_color", "Button", TEXT)
 	t.set_color("font_disabled_color", "Button", MUTED)
-	t.set_stylebox("normal", "Button", flat(SURFACE, 9, BORDER, 1, false, 12))
-	t.set_stylebox("hover", "Button", flat(HOVER, 9, BORDER_STRONG, 1, false, 12))
-	t.set_stylebox("pressed", "Button", flat(COBALT.darkened(0.25), 9, BORDER_STRONG, 1, false, 12))
-	t.set_stylebox("focus", "Button", flat(Color(0, 0, 0, 0), 9, COBALT_HI, 1, false, 12))
-	t.set_stylebox("disabled", "Button", flat(INSET, 9, BORDER, 1, false, 12))
+	for pair in [
+		["normal", flat(SURFACE, 9, BORDER, 1, false, 12)],
+		["hover", flat(HOVER, 9, BORDER_STRONG, 1, false, 12)],
+		["pressed", flat(COBALT.darkened(0.25), 9, BORDER_STRONG, 1, false, 12)],
+		["focus", flat(Color(0, 0, 0, 0), 9, COBALT_HI, 1, false, 12)],
+		["disabled", flat(INSET, 9, BORDER, 1, false, 12)],
+	]:
+		var sb: StyleBoxFlat = pair[1]
+		sb.content_margin_top = 8
+		sb.content_margin_bottom = 8
+		t.set_stylebox(pair[0], "Button", sb)
 
 	# LineEdit / TextEdit.
 	var le = flat(INSET, 9, BORDER, 1, false, 10)
@@ -126,9 +133,9 @@ static func build() -> Theme:
 	grabber.corner_radius_top_right = 8
 	grabber.corner_radius_bottom_left = 8
 	grabber.corner_radius_bottom_right = 8
-	t.set_icon("grabber", "HSlider", _circle_texture(GOLD, 16))
-	t.set_icon("grabber_highlight", "HSlider", _circle_texture(GOLD.lightened(0.2), 16))
-	t.set_icon("grabber_disabled", "HSlider", _circle_texture(MUTED, 16))
+	t.set_icon("grabber", "HSlider", _circle_texture(GOLD, 18))
+	t.set_icon("grabber_highlight", "HSlider", _circle_texture(GOLD.lightened(0.2), 18))
+	t.set_icon("grabber_disabled", "HSlider", _circle_texture(MUTED, 18))
 
 	# CheckButton — switch track + knob.
 	t.set_icon("on", "CheckButton", _switch_texture(true))

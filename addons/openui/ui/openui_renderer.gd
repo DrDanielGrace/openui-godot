@@ -607,6 +607,7 @@ func _slider(comp: Dictionary) -> Control:
 	hb.add_child(val_lbl)
 	vb.add_child(hb)
 	var sl = HSlider.new()
+	sl.custom_minimum_size.y = 24
 	sl.min_value = float(props.get("min", 0))
 	sl.max_value = float(props.get("max", 100))
 	sl.step = float(props.get("step", 1))

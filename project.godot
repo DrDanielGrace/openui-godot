@@ -6,5 +6,13 @@ config/name="openui-godot"
 config/description="100% pure GDScript OpenUI Lang 1.0 engine for Godot 4 — lexer, streaming parser, evaluator, and reactive runtime passing the official OpenUI 1.0 conformance fixtures."
 run/main_scene="res://demo/main.tscn"
 
+[display]
+
+window/size/viewport_width=1440
+window/size/viewport_height=900
+window/dpi/allow_hidpi=true
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+
 [editor_plugins]
 enabled=PackedStringArray("res://addons/openui/plugin.cfg")

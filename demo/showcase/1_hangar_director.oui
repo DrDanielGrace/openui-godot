@@ -1,54 +1,36 @@
-// OpenUI Lang 1.0 — Preset 1: 3D Hangar World Director
-// Sliders bind $state that drives the live 3D spacecraft.
+// OpenUI Lang 1.0 — Preset 1: 3D Planet Studio
+// Every slider and button drives the live 3D scene instantly.
 
 $sun_elevation = 32
 $thruster_power = 35
-$bloom = 0.55
-$hull_tone = "cobalt"
 
 root = Stack([
-  Card("HANGAR WORLD DIRECTOR", [
-    CardHeader("CG-77 ORBITAL INTERCEPTOR", "Live diegetic control surface — 2D dock + 3D holoscreen linked"),
-    Callout("Every slider writes live $state. The 3D sun, thruster plumes, bloom and hull repaint react in real time.", "info"),
-    Stack([
-      Stat("THRUSTER OUTPUT", $thruster_power, "", "%"),
-      Stat("SUN ELEVATION", $sun_elevation, "", "deg"),
-      Badge("DOCK 7 · CG-77", "cobalt")
-    ], "row", 14),
-    Divider(),
-    FormControl("CELESTIAL & OPTICS", [
-      Slider("Sun Elevation", -20, 90, 1, $sun_elevation),
-      Slider("Glow Bloom", 0, 1, 0.05, $bloom)
-    ]),
-    FormControl("PROPULSION", [
-      Slider("Thruster Power", 0, 100, 1, $thruster_power),
-      Progress($thruster_power, "Thrust curve")
-    ]),
-    FormControl("HULL", [
-      Select("Hull Tone", [
-        SelectItem("cobalt", "Cobalt"),
-        SelectItem("gold", "Solar Gold"),
-        SelectItem("emerald", "Emerald"),
-        SelectItem("crimson", "Crimson")
-      ], $hull_tone)
-    ]),
+  Callout("Everything on this panel drives the live 3D scene — the sun, the reactor thrusters, and the camera.", "info"),
+  Card("SKY & LIGHTING", [
+    CardHeader("SUN CONTROLS", "Slide or tap — the sky changes instantly"),
+    Slider("Sun Angle", -20, 90, 1, $sun_elevation),
     Buttons([
-      Button("Deep Space", @SetWorldLight("night")),
-      Button("Golden Hour", @SetWorldLight("sunset")),
-      Button("High Noon", @SetWorldLight("day"))
-    ]),
+      Button("Night", @SetWorldLight("night")),
+      Button("Sunset", @SetWorldLight("sunset")),
+      Button("Day", @SetWorldLight("day"))
+    ])
+  ]),
+  Card("ORBITAL STATION", [
+    CardHeader("REACTOR POWER", "Watch the thrusters flare up in 3D"),
+    Slider("Reactor Power", 0, 100, 1, $thruster_power),
+    Progress($thruster_power, "Power level"),
     Buttons([
-      Button("Overview", @SetCamera("overview")),
-      Button("Holoscreen", @SetCamera("holo")),
-      Button("Flyby", @SetCamera("flyby")),
-      Button("Thruster Deck", @SetCamera("deck"))
-    ]),
-    Buttons([
-      Button("Ignite 100%", @SetThrusters(100), "primary"),
+      Button("Boost 100%", @SetThrusters(100), "primary"),
       Button("Red Alert", @SetAlertMode("red"), "danger"),
-      Button("All Clear", @SetAlertMode("normal")),
-      Button("Spawn Probe", @SpawnProbe("RECON-1"))
-    ]),
-    Callout("Try Ignite 100% then Red Alert — thruster GPUParticles and the hangar strip lights respond instantly.", "warn")
+      Button("Normal", @SetAlertMode("normal"))
+    ])
+  ]),
+  Card("CAMERA VIEW", [
+    CardHeader("FREE CAMERA", "Or drag right-click on the 3D view"),
+    Buttons([
+      Button("Wide View", @SetCamera("wide")),
+      Button("Zoom 3D Screen", @SetCamera("zoom")),
+      Button("Orbit", @SetCamera("orbit"))
+    ])
   ])
 ])

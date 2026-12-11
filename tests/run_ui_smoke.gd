@@ -129,7 +129,7 @@ func _find_slider(node: Node) -> HSlider:
 
 func _find_button_with_action(node: Node) -> Button:
 	for c in node.get_children():
-		if c is Button and c.text == "Ignite 100%":
+		if c is Button and c.text == "Boost 100%":
 			return c
 		var r = _find_button_with_action(c)
 		if r != null:

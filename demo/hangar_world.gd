@@ -1,9 +1,9 @@
 class_name HangarWorld
 extends Node3D
 
-## Procedural 3D Aerospace Orbital Hangar.
+## Procedural 3D Orbital Planet & Ring Station showcase.
 ## Reacts live to OpenUI $state: $sun_elevation, $thruster_power, $bloom,
-## $hull_tone — and to world_director actions (SetWorldLight, SetCamera,
+## $hull_tone — and to world-director actions (SetWorldLight, SetCamera,
 ## SetThrusters, SetAlertMode, SetHullTone, SpawnProbe).
 
 signal world_state_changed(state_name: String, value: Variant)
@@ -11,14 +11,51 @@ signal world_state_changed(state_name: String, value: Variant)
 const UITheme = preload("res://addons/openui/ui/openui_theme.gd")
 const WorldScreen = preload("res://addons/openui/3d/openui_world_screen_3d.gd")
 
+const PLANET_SHADER := """
+shader_type spatial;
+render_mode diffuse_lambert, specular_schlick_ggx;
+
+uniform vec3 ocean_col : source_color = vec3(0.035, 0.09, 0.30);
+uniform vec3 land_col : source_color = vec3(0.05, 0.24, 0.19);
+uniform vec3 rim_col : source_color = vec3(0.30, 0.85, 0.72);
+uniform float rim_strength = 1.8;
+
+varying vec3 local_n;
+
+void vertex() {
+	local_n = normalize(VERTEX);
+}
+
+void fragment() {
+	vec3 n = normalize(local_n);
+	float c = sin(n.x * 5.1 + 1.7) * sin(n.y * 4.3 - 0.6) * sin(n.z * 5.7 + 0.9)
+		+ 0.55 * sin(n.x * 9.7 - 2.1) * sin(n.y * 8.3 + 1.2) * sin(n.z * 10.1 + 0.4)
+		+ 0.25 * sin(n.x * 17.3 + 0.5) * sin(n.z * 15.1 - 1.1);
+	float land = smoothstep(0.16, 0.46, c);
+	vec3 base = mix(ocean_col, land_col, land);
+	float cap = smoothstep(0.80, 0.92, abs(n.y));
+	base = mix(base, vec3(0.72, 0.80, 0.92), cap * 0.55);
+	ALBEDO = base;
+	ROUGHNESS = 0.55;
+	SPECULAR = 0.45;
+	float fres = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 2.4);
+	EMISSION = rim_col * fres * rim_strength;
+}
+"""
+
 var sun: DirectionalLight3D
 var world_env: WorldEnvironment
 var env: Environment
+var sky_mat: ProceduralSkyMaterial
 var camera: Camera3D
-var ship: Node3D
-var dish: Node3D
-var thrusters: Array = []
-var strips: Array = []
+var planet: MeshInstance3D
+var ring: MeshInstance3D
+var ring_mat: StandardMaterial3D
+var dust: GPUParticles3D
+var satellite: Node3D
+var sat_thruster: GPUParticles3D
+var sat_light: OmniLight3D
+var beacons: Array = []  # emissive materials that pulse on alert
 var screen: Node3D
 var probes: Array = []
 
@@ -27,25 +64,33 @@ var thruster_power = 35.0
 var bloom = 0.55
 var alert_mode = "normal"
 var _alert_t = 0.0
-var _cam_target = Vector3(0, 1.2, 0)
-var _cam_yaw = -0.7
-var _cam_pitch = 0.32
-var _cam_dist = 9.0
+var _sat_ang = 0.6
+var _cam_target = Vector3(0, 1.6, 0)
+var _cam_yaw = -0.5
+var _cam_pitch = 0.30
+var _cam_dist = 10.0
 var _cam_goal = {}
 var _orbiting = false
 
 const CAM_PRESETS = {
-	"overview": {"pos": Vector3(7.5, 4.2, 7.5), "look": Vector3(0, 1.4, 0)},
-	"holo": {"pos": Vector3(3.6, 2.0, 3.2), "look": Vector3(2.9, 1.15, -0.6)},
-	"flyby": {"pos": Vector3(-6.5, 2.4, 5.5), "look": Vector3(0, 1.6, 0)},
-	"deck": {"pos": Vector3(0.2, 1.0, -5.2), "look": Vector3(0, 1.5, 0)},
+	"wide": {"pos": Vector3(-4.5, 3.2, 8.6), "look": Vector3(0.5, 1.55, 0.0)},
+	"zoom": {"pos": Vector3(2.55, 2.0, 5.7), "look": Vector3(2.7, 1.72, 1.9)},
+	"orbit": {"pos": Vector3(-7.5, 4.6, 6.5), "look": Vector3(0.0, 1.7, 0.0)},
+	# Aliases kept for tooling / older programs.
+	"overview": {"pos": Vector3(-4.5, 3.2, 8.6), "look": Vector3(0.5, 1.55, 0.0)},
+	"holo": {"pos": Vector3(2.55, 2.0, 5.7), "look": Vector3(2.7, 1.72, 1.9)},
+	"flyby": {"pos": Vector3(-7.5, 4.6, 6.5), "look": Vector3(0.0, 1.7, 0.0)},
+	"deck": {"pos": Vector3(-7.5, 4.6, 6.5), "look": Vector3(0.0, 1.7, 0.0)},
 }
 
 
 func _ready() -> void:
 	_build_environment()
-	_build_deck()
-	_build_ship()
+	_build_starfield()
+	_build_planet()
+	_build_ring()
+	_build_satellite()
+	_build_beacons()
 	_build_screen()
 	_build_camera()
 
@@ -65,21 +110,21 @@ func _mat(albedo: Color, metallic = 0.0, rough = 0.5, emit = Color.BLACK, emit_e
 func _build_environment() -> void:
 	env = Environment.new()
 	var sky = Sky.new()
-	var pm = ProceduralSkyMaterial.new()
-	pm.sky_top_color = Color("#060A18")
-	pm.sky_horizon_color = Color("#101B3C")
-	pm.ground_bottom_color = Color("#04050A")
-	pm.ground_horizon_color = Color("#0B1024")
-	pm.sun_angle_max = 30.0
-	pm.sun_curve = 0.09
-	sky.sky_material = pm
+	sky_mat = ProceduralSkyMaterial.new()
+	sky_mat.sky_top_color = Color("#060A18")
+	sky_mat.sky_horizon_color = Color("#101B3C")
+	sky_mat.ground_bottom_color = Color("#04050A")
+	sky_mat.ground_horizon_color = Color("#0B1024")
+	sky_mat.sun_angle_max = 30.0
+	sky_mat.sun_curve = 0.09
+	sky.sky_material = sky_mat
 	env.background_mode = Environment.BG_SKY
 	env.sky = sky
 	env.tonemap_mode = Environment.TONE_MAPPER_ACES
 	env.tonemap_exposure = 1.05
 	env.glow_enabled = true
 	env.glow_intensity = bloom
-	env.glow_strength = 1.1
+	env.glow_strength = 1.15
 	env.glow_bloom = bloom * 0.4
 	env.adjustment_enabled = true
 	env.adjustment_saturation = 1.05
@@ -90,237 +135,230 @@ func _build_environment() -> void:
 	sun = DirectionalLight3D.new()
 	sun.light_energy = 2.2
 	sun.light_color = Color("#FFE7C4")
-	sun.shadow_enabled = true
 	sun.rotation_degrees = Vector3(-sun_elevation, -35, 0)
 	add_child(sun)
 
+	# Cool cobalt fill so the dark side never crushes to black.
 	var fill = OmniLight3D.new()
 	fill.light_color = UITheme.COBALT_HI
-	fill.light_energy = 0.55
-	fill.omni_range = 14.0
+	fill.light_energy = 0.5
+	fill.omni_range = 18.0
 	fill.position = Vector3(0, 5.5, 2.0)
 	add_child(fill)
 
-	# Cool cobalt overhead rim light so the hull pops off the dark sky.
-	var rim = OmniLight3D.new()
-	rim.light_color = Color("#9DB8FF")
-	rim.light_energy = 1.6
-	rim.omni_range = 7.0
-	rim.omni_attenuation = 1.4
-	rim.position = Vector3(0, 4.6, -0.6)
-	add_child(rim)
+
+func _build_starfield() -> void:
+	var mm = MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	var star = SphereMesh.new()
+	star.radius = 0.05
+	star.height = 0.1
+	star.radial_segments = 6
+	star.rings = 3
+	mm.mesh = star
+	mm.use_colors = true
+	mm.instance_count = 700
+	var rng = RandomNumberGenerator.new()
+	rng.seed = 42
+	for i in range(700):
+		var dir = Vector3(rng.randf_range(-1, 1), rng.randf_range(-0.15, 1), rng.randf_range(-1, 1)).normalized()
+		var s = rng.randf_range(0.35, 1.6)
+		var t = Transform3D(Basis().scaled(Vector3(s, s, s)), dir * 58.0)
+		mm.set_instance_transform(i, t)
+		var b = rng.randf_range(0.5, 1.0)
+		mm.set_instance_color(i, Color(b, b, b * rng.randf_range(0.85, 1.1)))
+	var sm = StandardMaterial3D.new()
+	sm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	sm.vertex_color_use_as_albedo = true
+	sm.emission_enabled = true
+	sm.emission = Color.WHITE
+	sm.emission_energy_multiplier = 1.4
+	star.material = sm
+	var mi = MultiMeshInstance3D.new()
+	mi.multimesh = mm
+	add_child(mi)
 
 
-func _build_deck() -> void:
-	# Dark metallic deck plane.
-	var floor_mi = MeshInstance3D.new()
-	var plane = PlaneMesh.new()
-	plane.size = Vector2(40, 40)
-	floor_mi.mesh = plane
-	floor_mi.material_override = _mat(Color("#141926"), 0.85, 0.4)
-	add_child(floor_mi)
+func _build_planet() -> void:
+	planet = MeshInstance3D.new()
+	var sph = SphereMesh.new()
+	sph.radius = 1.45
+	sph.height = 2.9
+	sph.radial_segments = 96
+	sph.rings = 48
+	planet.mesh = sph
+	var shader = Shader.new()
+	shader.code = PLANET_SHADER
+	var sm = ShaderMaterial.new()
+	sm.shader = shader
+	planet.material_override = sm
+	planet.position = Vector3(-1.5, 1.8, -1.4)
+	add_child(planet)
 
-	# Cobalt/gold grid lines via ImmediateMesh.
-	var im = ImmediateMesh.new()
-	var line_mat = StandardMaterial3D.new()
-	line_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	line_mat.albedo_color = Color(UITheme.COBALT, 0.35)
-	im.surface_begin(Mesh.PRIMITIVE_LINES, line_mat)
-	for i in range(-10, 11):
-		im.surface_add_vertex(Vector3(i * 2.0, 0.011, -20))
-		im.surface_add_vertex(Vector3(i * 2.0, 0.011, 20))
-		im.surface_add_vertex(Vector3(-20, 0.011, i * 2.0))
-		im.surface_add_vertex(Vector3(20, 0.011, i * 2.0))
-	im.surface_end()
-	var grid_mi = MeshInstance3D.new()
-	grid_mi.mesh = im
-	add_child(grid_mi)
 
-	# Landing pad ring.
-	var pad = MeshInstance3D.new()
-	var cyl = CylinderMesh.new()
-	cyl.top_radius = 2.6
-	cyl.bottom_radius = 2.6
-	cyl.height = 0.06
-	pad.mesh = cyl
-	pad.material_override = _mat(Color("#1B2333"), 0.8, 0.45)
-	pad.position = Vector3(0, 0.03, 0)
-	add_child(pad)
-	var ring = MeshInstance3D.new()
+func _build_ring() -> void:
+	# Tilted golden orbital ring around the planet.
+	ring = MeshInstance3D.new()
 	var tor = TorusMesh.new()
-	tor.inner_radius = 2.62
-	tor.outer_radius = 2.72
+	tor.inner_radius = 1.95
+	tor.outer_radius = 2.18
+	tor.ring_segments = 128
+	tor.rings = 12
 	ring.mesh = tor
-	ring.material_override = _mat(UITheme.GOLD.darkened(0.2), 0.3, 0.4, UITheme.GOLD, 1.6)
-	ring.position = Vector3(0, 0.075, 0)
+	ring_mat = _mat(Color("#8A6A22"), 0.4, 0.35, UITheme.GOLD, 1.7)
+	ring_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	ring_mat.albedo_color.a = 0.85
+	ring.material_override = ring_mat
+	ring.position = planet.position
+	ring.rotation_degrees = Vector3(72, 0, 12)
 	add_child(ring)
 
-	# Perimeter accent light strips (alert-mode recolor targets).
-	for i in range(4):
-		var strip = MeshInstance3D.new()
-		var sb = BoxMesh.new()
-		sb.size = Vector3(6.0, 0.06, 0.06)
-		strip.mesh = sb
-		var sm = _mat(UITheme.COBALT, 0.2, 0.4, UITheme.COBALT_HI, 2.0)
-		strip.material_override = sm
-		var ang = i * PI * 0.5 + PI * 0.25
-		strip.position = Vector3(cos(ang) * 5.4, 0.12, sin(ang) * 5.4)
-		strip.rotation.y = -ang
-		add_child(strip)
-		strips.append(sm)
+	# Orbiting dust particles along the ring.
+	dust = GPUParticles3D.new()
+	dust.amount = 320
+	dust.lifetime = 4.0
+	dust.preprocess = 4.0
+	var pm = ParticleProcessMaterial.new()
+	pm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_RING
+	pm.emission_ring_axis = Vector3(0, 1, 0)
+	pm.emission_ring_radius = 2.06
+	pm.emission_ring_inner_radius = 1.98
+	pm.emission_ring_height = 0.05
+	pm.direction = Vector3(0, 0, 0)
+	pm.spread = 0.0
+	pm.initial_velocity_min = 0.0
+	pm.initial_velocity_max = 0.06
+	pm.gravity = Vector3.ZERO
+	pm.scale_min = 0.015
+	pm.scale_max = 0.05
+	var grad = Gradient.new()
+	grad.set_color(0, Color(UITheme.GOLD, 0.9))
+	grad.set_color(1, Color(UITheme.COBALT_HI, 0.0))
+	var gt = GradientTexture1D.new()
+	gt.gradient = grad
+	pm.color_ramp = gt
+	dust.process_material = pm
+	var quad = QuadMesh.new()
+	quad.size = Vector2(0.06, 0.06)
+	var qm = StandardMaterial3D.new()
+	qm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	qm.vertex_color_use_as_albedo = true
+	qm.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	qm.billboard_keep_scale = true
+	dust.draw_pass_1 = quad
+	dust.material_override = qm
+	dust.position = planet.position
+	dust.rotation_degrees = Vector3(72, 0, 12)
+	add_child(dust)
 
 
-func _build_ship() -> void:
-	ship = Node3D.new()
-	ship.position = Vector3(0, 1.5, 0)
-	add_child(ship)
+func _build_satellite() -> void:
+	satellite = Node3D.new()
+	add_child(satellite)
 
-	var hull_mat = _mat(Color(0.28, 0.34, 0.44), 0.72, 0.28)
-	hull_mat.set("metallic_specular", 0.8)
-	ship.set_meta("hull_mat", hull_mat)
+	var body = MeshInstance3D.new()
+	var bb = BoxMesh.new()
+	bb.size = Vector3(0.22, 0.22, 0.34)
+	body.mesh = bb
+	body.material_override = _mat(Color(0.72, 0.76, 0.84), 0.85, 0.25)
+	satellite.add_child(body)
 
-	# Fuselage.
-	var fus = MeshInstance3D.new()
-	var cap = CapsuleMesh.new()
-	cap.radius = 0.55
-	cap.height = 3.6
-	fus.mesh = cap
-	fus.material_override = hull_mat
-	fus.rotation_degrees.x = 90
-	ship.add_child(fus)
-
-	# Nose cone.
-	var nose = MeshInstance3D.new()
-	var cone = CylinderMesh.new()
-	cone.top_radius = 0.0
-	cone.bottom_radius = 0.55
-	cone.height = 1.0
-	nose.mesh = cone
-	nose.material_override = hull_mat
-	nose.rotation_degrees.x = -90
-	nose.position = Vector3(0, 0, 2.3)
-	ship.add_child(nose)
-
-	# Cockpit dome.
-	var dome = MeshInstance3D.new()
-	var sph = SphereMesh.new()
-	sph.radius = 0.42
-	sph.height = 0.6
-	dome.mesh = sph
-	var glass = StandardMaterial3D.new()
-	glass.albedo_color = Color("#93ADFF")
-	glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	glass.albedo_color.a = 0.55
-	glass.metallic = 0.4
-	glass.roughness = 0.08
-	dome.material_override = glass
-	dome.position = Vector3(0, 0.52, 0.9)
-	ship.add_child(dome)
-
-	# Swept wings.
 	for side in [-1, 1]:
-		var wing = MeshInstance3D.new()
-		var wb = BoxMesh.new()
-		wb.size = Vector3(2.2, 0.08, 1.1)
-		wing.mesh = wb
-		wing.material_override = hull_mat
-		wing.position = Vector3(side * 1.3, -0.1, -0.55)
-		wing.rotation_degrees.y = side * 18
-		ship.add_child(wing)
-		# Solar panel on each wing.
 		var panel = MeshInstance3D.new()
 		var pb = BoxMesh.new()
-		pb.size = Vector3(1.6, 0.04, 0.9)
+		pb.size = Vector3(0.55, 0.015, 0.26)
 		panel.mesh = pb
-		panel.material_override = _mat(Color("#12305E"), 0.6, 0.2, UITheme.COBALT, 0.7)
-		panel.position = Vector3(side * 1.45, -0.05, -0.55)
-		panel.rotation_degrees.y = side * 18
-		ship.add_child(panel)
-		# Tail fin.
-	var fin = MeshInstance3D.new()
-	var fb = BoxMesh.new()
-	fb.size = Vector3(0.08, 0.9, 0.8)
-	fin.mesh = fb
-	fin.material_override = hull_mat
-	fin.position = Vector3(0, 0.55, -1.5)
-	ship.add_child(fin)
+		panel.material_override = _mat(Color("#12305E"), 0.6, 0.2, UITheme.COBALT, 0.9)
+		panel.position = Vector3(side * 0.42, 0, 0)
+		satellite.add_child(panel)
 
-	# Rotating comms dish.
-	dish = Node3D.new()
-	dish.position = Vector3(0, 0.72, -1.1)
-	ship.add_child(dish)
-	var dish_mi = MeshInstance3D.new()
-	var dsph = SphereMesh.new()
-	dsph.radius = 0.22
-	dsph.height = 0.2
-	dish_mi.mesh = dsph
-	dish_mi.material_override = _mat(Color("#9BA7BE"), 0.85, 0.3)
-	dish_mi.scale = Vector3(1, 0.45, 1)
-	dish.add_child(dish_mi)
+	# Glowing thruster trail.
+	sat_thruster = GPUParticles3D.new()
+	sat_thruster.amount = 140
+	sat_thruster.lifetime = 0.7
+	sat_thruster.explosiveness = 0.0
+	sat_thruster.randomness = 0.2
+	var pm = ParticleProcessMaterial.new()
+	pm.direction = Vector3(0, 0, 1)
+	pm.spread = 8.0
+	pm.initial_velocity_min = 1.4
+	pm.initial_velocity_max = 2.6
+	pm.gravity = Vector3.ZERO
+	pm.scale_min = 0.02
+	pm.scale_max = 0.09
+	var grad = Gradient.new()
+	grad.set_color(0, Color("#FFD466"))
+	grad.set_color(1, Color("#3557B7", 0.0))
+	var gt = GradientTexture1D.new()
+	gt.gradient = grad
+	pm.color_ramp = gt
+	sat_thruster.process_material = pm
+	var quad = QuadMesh.new()
+	quad.size = Vector2(0.12, 0.12)
+	var qm = StandardMaterial3D.new()
+	qm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	qm.vertex_color_use_as_albedo = true
+	qm.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	qm.billboard_keep_scale = true
+	sat_thruster.draw_pass_1 = quad
+	sat_thruster.material_override = qm
+	sat_thruster.position = Vector3(0, 0, -0.22)
+	satellite.add_child(sat_thruster)
 
-	# Twin GPUParticles3D thruster plumes.
-	for side in [-1, 1]:
-		var p = GPUParticles3D.new()
-		p.amount = 220
-		p.lifetime = 0.9
-		p.explosiveness = 0.0
-		p.randomness = 0.25
-		var pm = ParticleProcessMaterial.new()
-		pm.direction = Vector3(0, 0, 1)
-		pm.spread = 9.0
-		pm.initial_velocity_min = 3.0
-		pm.initial_velocity_max = 5.5
-		pm.gravity = Vector3.ZERO
-		pm.scale_min = 0.05
-		pm.scale_max = 0.22
-		var grad = Gradient.new()
-		grad.set_color(0, Color("#FFD466"))
-		grad.set_color(1, Color("#3557B7", 0.0))
-		var gt = GradientTexture1D.new()
-		gt.gradient = grad
-		pm.color_ramp = gt
-		pm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_SPHERE
-		pm.emission_sphere_radius = 0.12
-		p.process_material = pm
-		var quad = QuadMesh.new()
-		quad.size = Vector2(0.28, 0.28)
-		var qm = StandardMaterial3D.new()
-		qm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		qm.vertex_color_use_as_albedo = true
-		qm.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
-		qm.billboard_keep_scale = true
-		p.draw_pass_1 = quad
-		p.material_override = qm
-		p.position = Vector3(side * 0.32, -0.05, -1.95)
-		ship.add_child(p)
-		thrusters.append(p)
-	# Point light at the nozzle.
-	var tl = OmniLight3D.new()
-	tl.light_color = UITheme.GOLD
-	tl.light_energy = 1.2
-	tl.omni_range = 4.0
-	tl.position = Vector3(0, -0.05, -2.1)
-	ship.add_child(tl)
-	ship.set_meta("thrust_light", tl)
+	sat_light = OmniLight3D.new()
+	sat_light.light_color = UITheme.GOLD
+	sat_light.light_energy = 0.8
+	sat_light.omni_range = 2.5
+	satellite.add_child(sat_light)
+
+
+func _build_beacons() -> void:
+	# Three small glowing beacons riding the orbital ring.
+	for i in range(3):
+		var b = MeshInstance3D.new()
+		var s = SphereMesh.new()
+		s.radius = 0.07
+		s.height = 0.14
+		b.mesh = s
+		var bm = _mat(UITheme.COBALT_HI, 0.2, 0.3, UITheme.COBALT_HI, 3.0)
+		b.material_override = bm
+		b.position = planet.position
+		add_child(b)
+		beacons.append({"node": b, "mat": bm, "ang": i * TAU / 3.0})
+
+	# Ground rim-light pillars that flare crimson on Red Alert.
+	for i in range(4):
+		var p = MeshInstance3D.new()
+		var sb = BoxMesh.new()
+		sb.size = Vector3(0.08, 0.9, 0.08)
+		p.mesh = sb
+		var pm = _mat(UITheme.COBALT, 0.2, 0.4, UITheme.COBALT_HI, 2.0)
+		p.material_override = pm
+		var ang = i * PI * 0.5 + PI * 0.25
+		p.position = Vector3(cos(ang) * 4.6, 0.45, sin(ang) * 4.6)
+		add_child(p)
+		beacons.append({"node": p, "mat": pm, "ang": -1.0})  # ang<0 = static
 
 
 func _build_screen() -> void:
 	screen = WorldScreen.new()
-	screen.position = Vector3(3.1, 0.15, -0.6)
-	screen.rotation_degrees.y = -62
+	screen.panel_size = Vector2(2.4, 2.8)
+	screen.screen_size = Vector2(720, 880)
+	screen.position = Vector3(2.7, 0.35, 1.9)
+	screen.rotation_degrees = Vector3(-4, -30, 0)
 	add_child(screen)
 
 
 func _build_camera() -> void:
 	camera = Camera3D.new()
-	camera.fov = 52
+	camera.fov = 50
 	camera.current = true
 	add_child(camera)
-	apply_camera_preset("overview", true)
+	apply_camera_preset("wide", true)
 
 
 func apply_camera_preset(preset: String, instant = false) -> void:
-	var p: Dictionary = CAM_PRESETS.get(preset, CAM_PRESETS["overview"])
+	var p: Dictionary = CAM_PRESETS.get(preset, CAM_PRESETS["wide"])
 	var pos: Vector3 = p["pos"]
 	var look: Vector3 = p["look"]
 	var dir = (pos - look).normalized()
@@ -362,6 +400,30 @@ func _input(event: InputEvent) -> void:
 		_cam_pitch = clampf(_cam_pitch + e.relative.y * 0.005, -0.2, 1.35)
 
 
+func _apply_sky() -> void:
+	# Sky tint follows sun elevation: deep-space night -> golden sunset -> cobalt day.
+	var e = sun_elevation
+	if e < 0.0:
+		sky_mat.sky_top_color = Color("#04060F")
+		sky_mat.sky_horizon_color = Color("#0A1230")
+		sky_mat.ground_horizon_color = Color("#070B1A")
+		sun.light_energy = 0.18
+		sun.light_color = Color("#8FB0FF")
+	elif e < 20.0:
+		var k = e / 20.0
+		sky_mat.sky_top_color = Color("#0B1030").lerp(Color("#1A2B5E"), k)
+		sky_mat.sky_horizon_color = Color("#3A2B14").lerp(Color("#C97A2B"), 0.55 + k * 0.4)
+		sky_mat.ground_horizon_color = Color("#1A1208")
+		sun.light_energy = 1.2 + e * 0.05
+		sun.light_color = Color("#FFB36B").lerp(Color("#FFE7C4"), k)
+	else:
+		sky_mat.sky_top_color = Color("#122452")
+		sky_mat.sky_horizon_color = Color("#2B4A8E")
+		sky_mat.ground_horizon_color = Color("#0C1330")
+		sun.light_energy = 2.3
+		sun.light_color = Color("#FFE7C4")
+
+
 func _process(delta: float) -> void:
 	# Smooth camera interpolation toward preset goals.
 	if not _cam_goal.is_empty():
@@ -373,60 +435,72 @@ func _process(delta: float) -> void:
 			_cam_goal = {}
 	_place_camera()
 
-	# Dish sweep + ship hover bob.
-	if dish != null:
-		dish.rotation.y += delta * 0.8
-	if ship != null:
-		ship.position.y = 1.5 + sin(Time.get_ticks_msec() / 900.0) * 0.045
+	# Planet + ring rotation.
+	if planet != null:
+		planet.rotation.y += delta * 0.05
+	if ring != null:
+		ring.rotation.z += delta * 0.02
 
-	# Thruster plumes scale with power.
+	# Satellite orbit + thruster flare.
+	_sat_ang += delta * 0.35
+	if satellite != null:
+		var r = 2.6
+		var p = Vector3(cos(_sat_ang) * r, sin(_sat_ang * 0.9) * 0.35, sin(_sat_ang) * r)
+		satellite.position = planet.position + Vector3(p.x, p.y, p.z).rotated(Vector3(1, 0, 0), deg_to_rad(72))
+		var ahead = planet.position + Vector3(cos(_sat_ang + 0.1) * r, sin((_sat_ang + 0.1) * 0.9) * 0.35, sin(_sat_ang + 0.1) * r).rotated(Vector3(1, 0, 0), deg_to_rad(72))
+		satellite.look_at(ahead, Vector3.UP)
+
 	var t = thruster_power / 100.0
-	for p in thrusters:
-		var gp = p as GPUParticles3D
-		gp.emitting = t > 0.02
-		gp.amount_ratio = clampf(0.08 + t, 0.0, 1.0)
-		var pm = gp.process_material as ParticleProcessMaterial
-		pm.initial_velocity_min = 1.5 + t * 6.0
-		pm.initial_velocity_max = 3.0 + t * 9.0
-		pm.scale_max = 0.1 + t * 0.3
-	if ship != null and ship.has_meta("thrust_light"):
-		var tl: OmniLight3D = ship.get_meta("thrust_light")
-		tl.light_energy = 0.2 + t * 2.4
+	if sat_thruster != null:
+		sat_thruster.emitting = t > 0.02
+		sat_thruster.amount_ratio = clampf(0.1 + t, 0.0, 1.0)
+		var pm = sat_thruster.process_material as ParticleProcessMaterial
+		pm.initial_velocity_min = 0.8 + t * 3.4
+		pm.initial_velocity_max = 1.4 + t * 4.6
+		pm.scale_max = 0.05 + t * 0.14
+	if sat_light != null:
+		sat_light.light_energy = 0.2 + t * 2.2
 
-	# Sun elevation -> rotation + warmth.
-	var e = sun_elevation
-	sun.rotation_degrees = Vector3(-clampf(e, -30, 90), -35, 0)
-	if e < 0.0:
-		sun.light_energy = 0.18
-		sun.light_color = Color("#8FB0FF")
-	elif e < 20.0:
-		sun.light_energy = 1.2 + e * 0.05
-		sun.light_color = Color("#FFB36B").lerp(Color("#FFE7C4"), e / 20.0)
-	else:
-		sun.light_energy = 2.3
-		sun.light_color = Color("#FFE7C4")
-
-	# Bloom.
+	# Sun + sky + bloom.
+	sun.rotation_degrees = Vector3(-clampf(sun_elevation, -30, 90), -35, 0)
+	_apply_sky()
 	env.glow_intensity = bloom
 	env.glow_bloom = bloom * 0.45
 
-	# Alert strips pulse.
+	# Alert pulse: beacons, pillars, orbital ring.
 	_alert_t += delta * 6.0
-	for sm in strips:
+	var pulse = 1.5 + sin(_alert_t) * 1.1
+	for bc in beacons:
+		var bm: StandardMaterial3D = bc["mat"]
 		if alert_mode == "red":
-			var pulse = 1.4 + sin(_alert_t) * 1.1
-			sm.emission = Color("#FF5348")
-			sm.albedo_color = Color("#6E1A16")
-			sm.emission_energy_multiplier = pulse
+			bm.emission = Color("#FF5348")
+			bm.albedo_color = Color("#6E1A16")
+			bm.emission_energy_multiplier = pulse
 		else:
-			sm.emission = UITheme.COBALT_HI
-			sm.albedo_color = UITheme.COBALT
-			sm.emission_energy_multiplier = 2.0
+			bm.emission = UITheme.COBALT_HI
+			bm.albedo_color = UITheme.COBALT
+			bm.emission_energy_multiplier = 2.2
+	if ring_mat != null:
+		if alert_mode == "red":
+			ring_mat.emission = Color("#FF5348")
+			ring_mat.emission_energy_multiplier = pulse
+		else:
+			ring_mat.emission = UITheme.GOLD
+			ring_mat.emission_energy_multiplier = 1.7
 
-	# Probes orbit.
+	# Ring beacons ride the tilted orbit.
+	for bc in beacons:
+		if bc["ang"] < 0.0:
+			continue
+		bc["ang"] += delta * 0.35
+		var a: float = bc["ang"]
+		var pos = Vector3(cos(a) * 2.06, 0, sin(a) * 2.06).rotated(Vector3(1, 0, 0), deg_to_rad(72))
+		bc["node"].position = planet.position + pos
+
+	# Spawned probes orbit.
 	for pr in probes:
 		pr["ang"] += delta * pr["speed"]
-		pr["node"].position = Vector3(cos(pr["ang"]) * pr["r"], pr["h"], sin(pr["ang"]) * pr["r"])
+		pr["node"].position = planet.position + Vector3(cos(pr["ang"]) * pr["r"], pr["h"], sin(pr["ang"]) * pr["r"])
 
 
 # ---------------------------------------------------------------------------
@@ -450,7 +524,7 @@ func on_world_command(cmd: String, params: Dictionary) -> void:
 				"sunset": sun_elevation = 9.0
 				"night": sun_elevation = -12.0
 		"SetCamera":
-			apply_camera_preset(str(params.get("preset", "overview")))
+			apply_camera_preset(str(params.get("preset", "wide")))
 		"SetThrusters":
 			thruster_power = clampf(float(params.get("power", 0)), 0.0, 100.0)
 		"SetAlertMode":
@@ -462,14 +536,16 @@ func on_world_command(cmd: String, params: Dictionary) -> void:
 
 
 func set_hull_tone(tone: String) -> void:
-	if ship == null or not ship.has_meta("hull_mat"):
-		return
-	var m: StandardMaterial3D = ship.get_meta("hull_mat")
+	# Repurposed: accents the orbital ring + satellite panels.
+	var col = UITheme.GOLD
 	match tone:
-		"gold": m.albedo_color = Color("#7A5E28")
-		"emerald": m.albedo_color = Color("#1F6350")
-		"crimson": m.albedo_color = Color("#6E2838")
-		_: m.albedo_color = Color(0.28, 0.34, 0.44)
+		"gold": col = UITheme.GOLD
+		"emerald": col = UITheme.EMERALD
+		"crimson": col = Color("#E5484D")
+		_: col = UITheme.COBALT_HI
+	if ring_mat != null:
+		ring_mat.emission = col
+		ring_mat.albedo_color = col.darkened(0.4)
 
 
 func spawn_probe(pname: String) -> void:
@@ -481,4 +557,4 @@ func spawn_probe(pname: String) -> void:
 	p.name = "Probe_" + pname
 	add_child(p)
 	probes.append({"node": p, "ang": randf() * TAU, "speed": 0.5 + randf() * 0.5,
-		"r": 3.4 + randf() * 1.2, "h": 1.6 + randf() * 1.4})
+		"r": 3.0 + randf() * 1.0, "h": 0.4 + randf() * 1.2})
