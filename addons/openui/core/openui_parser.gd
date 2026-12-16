@@ -316,6 +316,8 @@ func parse(text: String, final: bool = true) -> Dictionary:
 	var order: Array = []
 	var stmts := {}
 	var incomplete := false
+	if src.strip_edges() == "":
+		incomplete = true
 	for i in range(parts.size()):
 		var part: Dictionary = parts[i]
 		var stext: String = part["text"]
@@ -325,8 +327,8 @@ func parse(text: String, final: bool = true) -> Dictionary:
 			var r := Lexer.implicit_close(stext)
 			stext = r["text"]
 			needed = r["needed"]
-			if is_last:
-				incomplete = needed
+			if is_last and needed:
+				incomplete = true
 		var stmt := _parse_statement(stext)
 		if stmt.is_empty():
 			continue

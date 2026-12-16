@@ -6,6 +6,22 @@ $sortie_count = 12
 root = Stack([
   CardHeader("FLIGHT OPS TELEMETRY", "Six native anti-aliased _draw() vector charts — zero chart libraries"),
   Tabs([
+    TabItem("Vector + Fun", [
+      Stack([
+        Svg([
+          Circle(60, 56, 40, "#3557B7"),
+          Circle(60, 56, 27, "", "#FFD466", 3),
+          Path("M 22 104 L 98 104 L 60 26 Z", "", "#34D399", 3),
+          SvgText(30, 58, "GDScript", "#F4F1EB", 12)
+        ], 120, 108),
+        ScatterChart("Merge velocity", [
+          {name: "Merged PRs", data: [[1, 3], [2, 5], [3, 4], [4, 8], [5, 9], [6, 7]]},
+          {name: "Reviews", data: [[1, 2], [2, 4], [3, 6], [4, 6], [5, 8], [6, 10]]}
+        ], "week", "count")
+      ], "row", 12),
+      Flashcard("What renders OpenUI Lang here?", "Pure GDScript 4 — zero JavaScript."),
+      Celebration("Streaming complete — 64/64 spec!")
+    ]),
     TabItem("Charts", [
       Stack([
         BarChart(["W1", "W2", "W3", "W4"], [
@@ -63,8 +79,9 @@ root = Stack([
       List([
         ListItem("64/64 Level-1 conformance fixtures", "✅"),
         ListItem("12/12 Level-2 interaction fixtures", "✅"),
-        ListItem("100% GDScript — no bridge", "🛠")
+        ListItem("95 native components · 73 builtins", "🛠"),
+        ListItem("100% GDScript — no bridge", "⚡")
       ])
-    ])
+    ]),
   ])
 ])

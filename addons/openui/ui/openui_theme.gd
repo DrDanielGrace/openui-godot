@@ -4,26 +4,88 @@ extends RefCounted
 ## Creative Grace "Midnight Flight Deck" theme for Godot 4 controls.
 ## All colors and StyleBoxes are generated programmatically — no assets.
 
-const CANVAS = Color("#11151D")
-const INSET = Color("#090C13")
-const CARD = Color("#1A202B")
-const SURFACE = Color("#202736")
-const HOVER = Color("#283145")
-const BORDER = Color(1, 1, 1, 0.10)
-const BORDER_STRONG = Color(1, 1, 1, 0.20)
+static var CANVAS = Color("#11151D")
+static var INSET = Color("#090C13")
+static var CARD = Color("#1A202B")
+static var SURFACE = Color("#202736")
+static var HOVER = Color("#283145")
+static var BORDER = Color(1, 1, 1, 0.10)
+static var BORDER_STRONG = Color(1, 1, 1, 0.20)
 
-const TEXT = Color("#F4F1EB")
-const SECONDARY = Color("#CFD7E7")
-const MUTED = Color("#9BA7BE")
+static var TEXT = Color("#F4F1EB")
+static var SECONDARY = Color("#CFD7E7")
+static var MUTED = Color("#9BA7BE")
 
-const COBALT = Color("#3557B7")
-const COBALT_HI = Color("#93ADFF")
-const GOLD = Color("#FFD466")
-const GOLD_DEEP = Color("#E59822")
-const EMERALD = Color("#34D399")
-const WARN = Color("#FFD092")
-const DANGER = Color("#F0958A")
-const RED_ALERT = Color("#E5484D")
+static var COBALT = Color("#3557B7")
+static var COBALT_HI = Color("#93ADFF")
+static var GOLD = Color("#FFD466")
+static var GOLD_DEEP = Color("#E59822")
+static var EMERALD = Color("#34D399")
+static var WARN = Color("#FFD092")
+static var DANGER = Color("#F0958A")
+static var RED_ALERT = Color("#E5484D")
+
+
+const PALETTES := {
+	"midnight": {
+		"CANVAS": "#11151D", "INSET": "#090C13", "CARD": "#1A202B",
+		"SURFACE": "#202736", "HOVER": "#283145",
+		"TEXT": "#F4F1EB", "SECONDARY": "#CFD7E7", "MUTED": "#9BA7BE",
+		"COBALT": "#3557B7", "COBALT_HI": "#93ADFF", "GOLD": "#FFD466",
+		"GOLD_DEEP": "#E59822", "EMERALD": "#34D399", "WARN": "#FFD092",
+		"DANGER": "#F0958A", "RED_ALERT": "#E5484D",
+		"BORDER_A": 0.10, "BORDER_SA": 0.20,
+	},
+	"paper": {
+		"CANVAS": "#F5F1E8", "INSET": "#EDE7D9", "CARD": "#FFFDF7",
+		"SURFACE": "#EFE9DB", "HOVER": "#E4DCC9",
+		"TEXT": "#2A2620", "SECONDARY": "#4A4438", "MUTED": "#7D7462",
+		"COBALT": "#2C4AA0", "COBALT_HI": "#4466C8", "GOLD": "#9A6E14",
+		"GOLD_DEEP": "#B4831E", "EMERALD": "#1E7A55", "WARN": "#A86E1E",
+		"DANGER": "#B2402F", "RED_ALERT": "#C93B30",
+		"BORDER_A": 0.16, "BORDER_SA": 0.30,
+	},
+	"emerald": {
+		"CANVAS": "#0B1410", "INSET": "#060D0A", "CARD": "#12211A",
+		"SURFACE": "#182C22", "HOVER": "#1F382C",
+		"TEXT": "#EDF5EF", "SECONDARY": "#C4D8CB", "MUTED": "#8AA695",
+		"COBALT": "#1F7A5C", "COBALT_HI": "#4ADE9E", "GOLD": "#FFD466",
+		"GOLD_DEEP": "#E59822", "EMERALD": "#34D399", "WARN": "#FFD092",
+		"DANGER": "#F0958A", "RED_ALERT": "#E5484D",
+		"BORDER_A": 0.12, "BORDER_SA": 0.24,
+	},
+}
+
+static var theme_name := "midnight"
+
+
+## Re-points every color static at the named palette. Rebuild themed controls
+## afterwards (they read colors at construction/draw time).
+static func apply_palette(pname: String) -> void:
+	var pal: Dictionary = PALETTES.get(pname, PALETTES["midnight"])
+	theme_name = pname if PALETTES.has(pname) else "midnight"
+	CANVAS = Color(str(pal["CANVAS"]))
+	INSET = Color(str(pal["INSET"]))
+	CARD = Color(str(pal["CARD"]))
+	SURFACE = Color(str(pal["SURFACE"]))
+	HOVER = Color(str(pal["HOVER"]))
+	TEXT = Color(str(pal["TEXT"]))
+	SECONDARY = Color(str(pal["SECONDARY"]))
+	MUTED = Color(str(pal["MUTED"]))
+	COBALT = Color(str(pal["COBALT"]))
+	COBALT_HI = Color(str(pal["COBALT_HI"]))
+	GOLD = Color(str(pal["GOLD"]))
+	GOLD_DEEP = Color(str(pal["GOLD_DEEP"]))
+	EMERALD = Color(str(pal["EMERALD"]))
+	WARN = Color(str(pal["WARN"]))
+	DANGER = Color(str(pal["DANGER"]))
+	RED_ALERT = Color(str(pal["RED_ALERT"]))
+	BORDER = Color(1, 1, 1, float(pal["BORDER_A"]))
+	BORDER_STRONG = Color(1, 1, 1, float(pal["BORDER_SA"]))
+	if pname == "paper":
+		# Dark text on light surfaces needs dark hairlines.
+		BORDER = Color(0, 0, 0, float(pal["BORDER_A"]))
+		BORDER_STRONG = Color(0, 0, 0, float(pal["BORDER_SA"]))
 
 
 static func flat(bg: Color, radius: int = 14, border: Color = BORDER, border_w: int = 1,

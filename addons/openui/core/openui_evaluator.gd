@@ -29,6 +29,7 @@ var mutations: Dictionary = {}   # name -> {tool, args_node, result}
 var each_vars: Dictionary = {}
 var cur_stmt := ""
 var streaming := false
+var incomplete_program := false
 var defaults_mode := false
 var dep_collector: Variant = null  # Array collecting $names when set
 var _uid_counter := 0
@@ -61,6 +62,7 @@ func evaluate(program: Dictionary, opts: Dictionary = {}) -> Dictionary:
 	stmts = program["stmts"]
 	order = program["order"]
 	streaming = opts.get("streaming", false)
+	incomplete_program = program.get("incomplete", false)
 	state = opts.get("state", {}).duplicate(true)
 
 	_apply_state_defaults()
@@ -145,9 +147,10 @@ func evaluate(program: Dictionary, opts: Dictionary = {}) -> Dictionary:
 				e["severity"] = "warning"
 		else:
 			result["root"] = null
-			if not streaming:
+			var entry_ast: Variant = stmts[entry]["ast"]
+			if not _resolves_to_component_call(entry_ast) and not _contains_component(entry_ast):
 				_err("no-root", "", "", "", true)
-	elif not streaming:
+	else:
 		_err("no-root", "", "", "", true)
 
 	result["queries"] = queries
@@ -177,6 +180,47 @@ func _build_query(nm: String, st: Dictionary) -> Dictionary:
 func _calls_component(ast: Variant, cname: String) -> bool:
 	return typeof(ast) == TYPE_DICTIONARY and ast.get("k") == "call" \
 		and not ast.get("at", false) and ast.get("name") == cname
+
+
+## True when the AST is a call to a library component (not a builtin/reserved call).
+func _is_component_call(ast: Variant) -> bool:
+	if typeof(ast) != TYPE_DICTIONARY or ast.get("k") != "call" or ast.get("at", false):
+		return false
+	var nm := str(ast.get("name", ""))
+	if nm in ["Query", "Mutation", "Action"]:
+		return false
+	if lib != null and lib.is_builtin_function(nm):
+		return false
+	return true
+
+
+## Follows refs to see whether the entry syntactically resolves to a component call.
+func _resolves_to_component_call(ast: Variant, seen: Dictionary = {}) -> bool:
+	var node: Variant = ast
+	while typeof(node) == TYPE_DICTIONARY and node.get("k") == "ref":
+		var nm := str(node.get("name", ""))
+		if seen.has(nm) or nm.begins_with("@") or nm.begins_with("$"):
+			return false
+		seen[nm] = true
+		if not stmts.has(nm):
+			return false
+		node = stmts[nm]["ast"]
+	return _is_component_call(node)
+
+
+## True when the AST can produce a component anywhere inside (ternaries etc.).
+func _contains_component(node: Variant) -> bool:
+	if typeof(node) == TYPE_DICTIONARY:
+		if _is_component_call(node):
+			return true
+		for v in node.values():
+			if _contains_component(v):
+				return true
+	elif typeof(node) == TYPE_ARRAY:
+		for v in node:
+			if _contains_component(v):
+				return true
+	return false
 
 
 func _apply_state_defaults() -> void:
@@ -343,7 +387,13 @@ func _eval(node: Variant, pos: Variant) -> Variant:
 
 func _resolve_ref(name: String) -> Variant:
 	if name.begins_with("@"):
+		var aname := name.substr(1)
+		if incomplete_program and not (lib != null and (lib.is_builtin_function(aname) or lib.functions.has(aname) or lib.BUILTIN_ACTIONS.has(aname) or lib.action_names.has(aname))):
+			if not unresolved.has(aname):
+				unresolved.append(aname)
 		return null
+	if each_vars.has(name):
+		return each_vars[name]
 	var st: Dictionary = stmts.get(name, {})
 	if st.is_empty():
 		if not unresolved.has(name):
@@ -424,6 +474,12 @@ func _eval_at_call(node: Dictionary, pos: Variant) -> Variant:
 		return _call_builtin(fname, node["args"])
 	if lib.functions.has(fname):
 		return _call_custom_function(fname, node["args"])
+	if incomplete_program:
+		# Trailing partial input: an unknown @name may still complete into a
+		# registered function, so it is an unresolved reference for now.
+		if not unresolved.has(fname):
+			unresolved.append(fname)
+		return null
 	_err("unknown-function", cur_stmt, fname, "", false)
 	return null
 
@@ -557,10 +613,7 @@ func _make_component(cname: String, arg_nodes: Array) -> Variant:
 			v = null
 		if v == null:
 			if is_req:
-				if was_omit and streaming:
-					continue  # unresolved-ref null: wait for stream end
-				_err("null-required" if not was_omit or not streaming else "missing-required",
-					cur_stmt, cname, "/" + pname, false)
+				_err("null-required", cur_stmt, cname, "/" + pname, false)
 				drop = true
 			continue  # null skips an optional argument
 		# A two-way binding marker satisfies a $binding prop directly.
@@ -620,7 +673,7 @@ func _fix_slot(v: Variant, allowed: Dictionary, pname: String) -> Array:
 
 
 func _enum_ok(v: Variant, ps: Dictionary) -> bool:
-	if not ps.has("enum") or streaming:
+	if not ps.has("enum") or incomplete_program:
 		return true
 	return ps["enum"].has(v)
 
@@ -825,6 +878,628 @@ func _call_builtin(fname: String, arg_nodes: Array) -> Variant:
 			return _num_transform(args[0] if args.size() > 0 else null, fname, dec)
 		"Each":
 			return _builtin_each(arg_nodes)
+		"Append", "Prepend", "Concat", "Remove", "RemoveAt", "Update", "Toggle", "Includes", "Find", "IndexOf", "Take", "Slice", "Unique", "Reverse", "Range", "Pick", "Shuffle", "Flatten", "Chunk":
+			return _builtin_collection(fname, args)
+		"Pow", "Sqrt", "Random", "Clamp", "Percent", "Lerp", "Allocate", "Payment", "Convert":
+			return _builtin_math(fname, args)
+		"Format", "Join", "Plural", "Pad", "Upper", "Lower", "Trim", "Capitalize", "Split", "Replace", "Duration", "Default", "MixColor":
+			return _builtin_string(fname, args)
+		"Now", "Today", "FormatDate", "AddDays", "AddMonths", "DaysBetween", "MonthsBetween", "StartOf":
+			return _builtin_date(fname, args)
+		"GroupBy", "Pivot", "Top", "Between", "Bucket", "Cumulative", "MovingAvg", "Change", "Histogram", "Stats":
+			return _builtin_analytics(fname, args)
+	return null
+
+
+# ---------------------------------------------------------------------------
+# Extended built-ins — collections
+# ---------------------------------------------------------------------------
+
+func _builtin_collection(fname: String, args: Array) -> Variant:
+	var arr = args[0] if args.size() > 0 else null
+	match fname:
+		"Range":
+			# Range(end) | Range(start, end) | Range(start, end, step)
+			var start = 0.0
+			var end = 0.0
+			var step = 1.0
+			if args.size() == 1:
+				end = _to_number(args[0])
+			elif args.size() == 2:
+				start = _to_number(args[0])
+				end = _to_number(args[1])
+			elif args.size() >= 3:
+				start = _to_number(args[0])
+				end = _to_number(args[1])
+				step = _to_number(args[2])
+			var out: Array = []
+			if step == 0.0:
+				return out
+			var v = start
+			var guard = 0
+			if step > 0:
+				while v < end and guard < 100000:
+					out.append(int(v) if v == floorf(v) else v)
+					v += step
+					guard += 1
+			else:
+				while v > end and guard < 100000:
+					out.append(int(v) if v == floorf(v) else v)
+					v += step
+					guard += 1
+			return out
+	if typeof(arr) != TYPE_ARRAY:
+		match fname:
+			"Includes", "Between": return false
+			"IndexOf": return -1
+		return [] if fname not in ["Find"] else null
+	match fname:
+		"Append":
+			var out: Array = arr.duplicate()
+			out.append(args[1] if args.size() > 1 else null)
+			return out
+		"Prepend":
+			var out: Array = [args[1] if args.size() > 1 else null]
+			out.append_array(arr)
+			return out
+		"Concat":
+			var out: Array = arr.duplicate()
+			if args.size() > 1 and typeof(args[1]) == TYPE_ARRAY:
+				out.append_array(args[1])
+			return out
+		"Remove":
+			var out: Array = []
+			for e in arr:
+				if not _loose_eq(e, args[1] if args.size() > 1 else null):
+					out.append(e)
+			return out
+		"RemoveAt":
+			var out: Array = arr.duplicate()
+			var i = int(_to_number(args[1] if args.size() > 1 else 0))
+			if i >= 0 and i < out.size():
+				out.remove_at(i)
+			return out
+		"Update":
+			var out: Array = arr.duplicate()
+			var i = int(_to_number(args[1] if args.size() > 1 else 0))
+			if i >= 0 and i < out.size():
+				out[i] = args[2] if args.size() > 2 else null
+			return out
+		"Toggle":
+			var out: Array = arr.duplicate()
+			var v = args[1] if args.size() > 1 else null
+			var idx = -1
+			for i in range(out.size()):
+				if _loose_eq(out[i], v):
+					idx = i
+					break
+			if idx >= 0:
+				out.remove_at(idx)
+			else:
+				out.append(v)
+			return out
+		"Includes":
+			for e in arr:
+				if _loose_eq(e, args[1] if args.size() > 1 else null):
+					return true
+			return false
+		"Find":
+			var field = ""
+			var want = args[1] if args.size() > 1 else null
+			if args.size() > 2:
+				field = str(args[1])
+				want = args[2]
+			for e in arr:
+				var fv = e if field == "" else _get_path(e, field)
+				if _loose_eq(fv, want):
+					return e
+			return null
+		"IndexOf":
+			var want = args[1] if args.size() > 1 else null
+			for i in range(arr.size()):
+				if _loose_eq(arr[i], want):
+					return i
+			return -1
+		"Take":
+			var n = int(_to_number(args[1] if args.size() > 1 else 0))
+			return arr.slice(0, clampi(n, 0, arr.size()))
+		"Slice":
+			var start = int(_to_number(args[1] if args.size() > 1 else 0))
+			var end = int(_to_number(args[2])) if args.size() > 2 else arr.size()
+			if start < 0:
+				start = maxi(0, arr.size() + start)
+			if end < 0:
+				end = maxi(0, arr.size() + end)
+			return arr.slice(clampi(start, 0, arr.size()), clampi(end, 0, arr.size()))
+		"Unique":
+			var out: Array = []
+			for e in arr:
+				var dup = false
+				for u in out:
+					if _loose_eq(u, e):
+						dup = true
+						break
+				if not dup:
+					out.append(e)
+			return out
+		"Reverse":
+			var out: Array = arr.duplicate()
+			out.reverse()
+			return out
+		"Pick":
+			var n = int(_to_number(args[1] if args.size() > 1 else 1))
+			var copy: Array = arr.duplicate()
+			copy.shuffle()
+			return copy.slice(0, clampi(n, 0, copy.size()))
+		"Shuffle":
+			var out: Array = arr.duplicate()
+			out.shuffle()
+			return out
+		"Flatten":
+			var out: Array = []
+			_flatten_into(arr, out)
+			return out
+		"Chunk":
+			var size = maxi(1, int(_to_number(args[1] if args.size() > 1 else 1)))
+			var out: Array = []
+			var i = 0
+			while i < arr.size():
+				out.append(arr.slice(i, mini(i + size, arr.size())))
+				i += size
+			return out
+	return null
+
+
+func _flatten_into(arr: Array, out: Array) -> void:
+	for e in arr:
+		if typeof(e) == TYPE_ARRAY:
+			_flatten_into(e, out)
+		else:
+			out.append(e)
+
+
+# ---------------------------------------------------------------------------
+# Extended built-ins — math / finance / units
+# ---------------------------------------------------------------------------
+
+func _builtin_math(fname: String, args: Array) -> Variant:
+	match fname:
+		"Pow":
+			return pow(_to_number(args[0] if args.size() > 0 else 0), _to_number(args[1] if args.size() > 1 else 0))
+		"Sqrt":
+			return sqrt(maxf(0.0, _to_number(args[0] if args.size() > 0 else 0)))
+		"Random":
+			if args.size() >= 2:
+				var lo = _to_number(args[0])
+				var hi = _to_number(args[1])
+				return randf() * (hi - lo) + lo
+			return randf()
+		"Clamp":
+			var v = _to_number(args[0] if args.size() > 0 else 0)
+			var lo = _to_number(args[1] if args.size() > 1 else 0)
+			var hi = _to_number(args[2] if args.size() > 2 else 0)
+			return clampf(v, minf(lo, hi), maxf(lo, hi))
+		"Percent":
+			var part = float(_to_number(args[0] if args.size() > 0 else 0))
+			var whole = float(_to_number(args[1] if args.size() > 1 else 100))
+			if whole == 0.0:
+				return 0
+			var r: float = part / whole * 100.0
+			return int(r) if r == floorf(r) else r
+		"Lerp":
+			var a = _to_number(args[0] if args.size() > 0 else 0)
+			var b = _to_number(args[1] if args.size() > 1 else 0)
+			var t = clampf(_to_number(args[2] if args.size() > 2 else 0), 0.0, 1.0)
+			return a + (b - a) * t
+		"Allocate":
+			var total = _to_number(args[0] if args.size() > 0 else 0)
+			var weights = args[1] if args.size() > 1 else null
+			if typeof(weights) != TYPE_ARRAY or weights.is_empty():
+				return []
+			var wsum = 0.0
+			for w in weights:
+				wsum += maxf(0.0, _to_number(w))
+			if wsum <= 0.0:
+				return weights.map(func(_w): return 0)
+			return weights.map(func(w): return total * maxf(0.0, _to_number(w)) / wsum)
+		"Payment":
+			# Monthly loan payment: P * r(1+r)^n / ((1+r)^n - 1)
+			var principal = _to_number(args[0] if args.size() > 0 else 0)
+			var rate = _to_number(args[1] if args.size() > 1 else 0)  # per-period rate, e.g. 0.005
+			var n = _to_number(args[2] if args.size() > 2 else 1)
+			if rate == 0.0:
+				return principal / n if n != 0.0 else 0
+			var f = pow(1.0 + rate, n)
+			return principal * rate * f / (f - 1.0)
+		"Convert":
+			return _convert_unit(_to_number(args[0] if args.size() > 0 else 0),
+				str(args[1] if args.size() > 1 else ""), str(args[2] if args.size() > 2 else ""))
+	return null
+
+
+# Unit conversion through a canonical base unit per family.
+const UNITS = {
+	# length -> meters
+	"mm": ["len", 0.001], "cm": ["len", 0.01], "m": ["len", 1.0], "km": ["len", 1000.0],
+	"in": ["len", 0.0254], "ft": ["len", 0.3048], "yd": ["len", 0.9144], "mi": ["len", 1609.344],
+	"nmi": ["len", 1852.0],
+	# mass -> grams
+	"mg": ["mass", 0.001], "g": ["mass", 1.0], "kg": ["mass", 1000.0],
+	"oz": ["mass", 28.349523125], "lb": ["mass", 453.59237], "t": ["mass", 1000000.0],
+	# volume -> liters
+	"ml": ["vol", 0.001], "l": ["vol", 1.0], "gal": ["vol", 3.785411784],
+	"qt": ["vol", 0.946352946], "pt": ["vol", 0.473176473], "cup": ["vol", 0.2365882365],
+	# speed -> m/s
+	"mps": ["spd", 1.0], "kmh": ["spd", 1.0 / 3.6], "mph": ["spd", 0.44704], "kn": ["spd", 0.514444],
+	# area -> m^2
+	"sqm": ["area", 1.0], "sqkm": ["area", 1000000.0], "sqft": ["area", 0.09290304],
+	"sqmi": ["area", 2589988.110336], "acre": ["area", 4046.8564224], "ha": ["area", 10000.0],
+}
+
+
+func _convert_unit(v: Variant, from_u: String, to_u: String) -> Variant:
+	var f = from_u.to_lower()
+	var t = to_u.to_lower()
+	# Temperature is affine, handled separately.
+	if f in ["c", "f", "k"] and t in ["c", "f", "k"]:
+		var celsius = 0.0
+		match f:
+			"c": celsius = v
+			"f": celsius = (v - 32.0) * 5.0 / 9.0
+			"k": celsius = v - 273.15
+		match t:
+			"c": return celsius
+			"f": return celsius * 9.0 / 5.0 + 32.0
+			"k": return celsius + 273.15
+	if not UNITS.has(f) or not UNITS.has(t):
+		return null
+	if UNITS[f][0] != UNITS[t][0]:
+		return null
+	return v * float(UNITS[f][1]) / float(UNITS[t][1])
+
+
+# ---------------------------------------------------------------------------
+# Extended built-ins — strings / formatting
+# ---------------------------------------------------------------------------
+
+func _builtin_string(fname: String, args: Array) -> Variant:
+	match fname:
+		"Format":
+			return _format_number(args)
+		"Join":
+			var arr = args[0] if args.size() > 0 else null
+			if typeof(arr) != TYPE_ARRAY:
+				return ""
+			var sep = str(args[1]) if args.size() > 1 else ", "
+			var parts: Array = []
+			for e in arr:
+				parts.append(_to_str(e))
+			return sep.join(parts)
+		"Plural":
+			var n = _to_number(args[0] if args.size() > 0 else 0)
+			var sing = str(args[1]) if args.size() > 1 else ""
+			var plur = str(args[2]) if args.size() > 2 else sing + "s"
+			return sing if n == 1.0 else plur
+		"Pad":
+			var st = _to_str(args[0] if args.size() > 0 else "")
+			var len = int(_to_number(args[1] if args.size() > 1 else 0))
+			var ch = str(args[2]) if args.size() > 2 else " "
+			if ch == "":
+				ch = " "
+			while st.length() < len:
+				st = ch[0] + st
+			return st
+		"Upper":
+			return _to_str(args[0] if args.size() > 0 else "").to_upper()
+		"Lower":
+			return _to_str(args[0] if args.size() > 0 else "").to_lower()
+		"Trim":
+			return _to_str(args[0] if args.size() > 0 else "").strip_edges()
+		"Capitalize":
+			var st = _to_str(args[0] if args.size() > 0 else "")
+			return st.substr(0, 1).to_upper() + st.substr(1) if st != "" else st
+		"Split":
+			var st = _to_str(args[0] if args.size() > 0 else "")
+			var sep = str(args[1]) if args.size() > 1 else ","
+			if sep == "":
+				return [st]
+			return Array(st.split(sep))
+		"Replace":
+			var st = _to_str(args[0] if args.size() > 0 else "")
+			var from_s = str(args[1]) if args.size() > 1 else ""
+			var to_s = str(args[2]) if args.size() > 2 else ""
+			return st.replace(from_s, to_s) if from_s != "" else st
+		"Duration":
+			# Seconds -> "1d 2h 3m 4s" compact form.
+			var secs = int(absf(_to_number(args[0] if args.size() > 0 else 0)))
+			var d = secs / 86400
+			var h = (secs % 86400) / 3600
+			var m = (secs % 3600) / 60
+			var sc = secs % 60
+			var parts: Array = []
+			if d > 0: parts.append("%dd" % d)
+			if h > 0: parts.append("%dh" % h)
+			if m > 0: parts.append("%dm" % m)
+			if sc > 0 or parts.is_empty(): parts.append("%ds" % sc)
+			return " ".join(parts)
+		"Default":
+			var v = args[0] if args.size() > 0 else null
+			var fb = args[1] if args.size() > 1 else null
+			if v == null or (typeof(v) == TYPE_STRING and v == ""):
+				return fb
+			return v
+		"MixColor":
+			var c1 = Color(str(args[0] if args.size() > 0 else "#000000"))
+			var c2 = Color(str(args[1] if args.size() > 1 else "#ffffff"))
+			var t = clampf(_to_number(args[2] if args.size() > 2 else 0.5), 0.0, 1.0)
+			return "#" + c1.lerp(c2, t).to_html(false)
+	return null
+
+
+func _format_number(args: Array) -> String:
+	var n = _to_number(args[0] if args.size() > 0 else 0)
+	var style = str(args[1]) if args.size() > 1 else "number"
+	match style:
+		"percent":
+			return _fmt_thousands(n * 100.0, 0) + "%"
+		"compact":
+			var a = absf(n)
+			if a >= 1e9:
+				return _trim_dec(n / 1e9, 1) + "B"
+			if a >= 1e6:
+				return _trim_dec(n / 1e6, 1) + "M"
+			if a >= 1e3:
+				return _trim_dec(n / 1e3, 1) + "K"
+			return _trim_dec(n, 0)
+		"currency":
+			var cur = str(args[2]) if args.size() > 2 else "$"
+			return cur + _fmt_thousands(n, 2)
+	return _fmt_thousands(n, 2 if n != floorf(n) else 0)
+
+
+func _trim_dec(n: float, dec: int) -> String:
+	var st = "%.*f" % [dec, n]
+	if st.contains("."):
+		st = st.rstrip("0").rstrip(".")
+	return st
+
+
+func _fmt_thousands(n: float, dec: int) -> String:
+	var neg = n < 0
+	var st = "%.*f" % [dec, absf(n)]
+	var dot = st.find(".")
+	var intpart = st if dot < 0 else st.substr(0, dot)
+	var frac = "" if dot < 0 else st.substr(dot)
+	var out = ""
+	var count = 0
+	for i in range(intpart.length() - 1, -1, -1):
+		out = intpart[i] + out
+		count += 1
+		if count % 3 == 0 and i > 0:
+			out = "," + out
+	return ("-" if neg else "") + out + frac
+
+
+# ---------------------------------------------------------------------------
+# Extended built-ins — dates / time (unix seconds throughout)
+# ---------------------------------------------------------------------------
+
+func _builtin_date(fname: String, args: Array) -> Variant:
+	match fname:
+		"Now":
+			return Time.get_unix_time_from_system()
+		"Today":
+			var d = Time.get_datetime_dict_from_system()
+			return Time.get_unix_time_from_datetime_dict({"year": d["year"], "month": d["month"], "day": d["day"], "hour": 0, "minute": 0, "second": 0})
+		"FormatDate":
+			var ts = _to_number(args[0] if args.size() > 0 else 0)
+			var fmt = str(args[1]) if args.size() > 1 else "YYYY-MM-DD"
+			var d = Time.get_datetime_dict_from_unix_time(int(ts))
+			var out = fmt
+			out = out.replace("YYYY", "%04d" % d["year"])
+			out = out.replace("MM", "%02d" % d["month"])
+			out = out.replace("DD", "%02d" % d["day"])
+			out = out.replace("HH", "%02d" % d["hour"])
+			out = out.replace("mm", "%02d" % d["minute"])
+			out = out.replace("ss", "%02d" % d["second"])
+			return out
+		"AddDays":
+			return _to_number(args[0] if args.size() > 0 else 0) + _to_number(args[1] if args.size() > 1 else 0) * 86400.0
+		"AddMonths":
+			var ts = _to_number(args[0] if args.size() > 0 else 0)
+			var months = int(_to_number(args[1] if args.size() > 1 else 0))
+			var d = Time.get_datetime_dict_from_unix_time(int(ts))
+			var total = int(d["year"]) * 12 + int(d["month"]) - 1 + months
+			var y = int(floori(total / 12.0)) if total >= 0 else int(floori(total / 12.0))
+			var mo = total - y * 12 + 1
+			var dim = _days_in_month(y, mo)
+			return Time.get_unix_time_from_datetime_dict({
+				"year": y, "month": mo, "day": mini(int(d["day"]), dim),
+				"hour": int(d["hour"]), "minute": int(d["minute"]), "second": int(d["second"])})
+		"DaysBetween":
+			var a = _to_number(args[0] if args.size() > 0 else 0)
+			var b = _to_number(args[1] if args.size() > 1 else 0)
+			return int(floorf((b - a) / 86400.0))
+		"MonthsBetween":
+			var da = Time.get_datetime_dict_from_unix_time(int(_to_number(args[0] if args.size() > 0 else 0)))
+			var db = Time.get_datetime_dict_from_unix_time(int(_to_number(args[1] if args.size() > 1 else 0)))
+			return (int(db["year"]) - int(da["year"])) * 12 + int(db["month"]) - int(da["month"])
+		"StartOf":
+			var ts = _to_number(args[0] if args.size() > 0 else 0)
+			var unit = str(args[1]) if args.size() > 1 else "day"
+			var d = Time.get_datetime_dict_from_unix_time(int(ts))
+			match unit:
+				"year":
+					return Time.get_unix_time_from_datetime_dict({"year": d["year"], "month": 1, "day": 1, "hour": 0, "minute": 0, "second": 0})
+				"month":
+					return Time.get_unix_time_from_datetime_dict({"year": d["year"], "month": d["month"], "day": 1, "hour": 0, "minute": 0, "second": 0})
+				"hour":
+					return Time.get_unix_time_from_datetime_dict({"year": d["year"], "month": d["month"], "day": d["day"], "hour": d["hour"], "minute": 0, "second": 0})
+				_:  # "day"
+					return Time.get_unix_time_from_datetime_dict({"year": d["year"], "month": d["month"], "day": d["day"], "hour": 0, "minute": 0, "second": 0})
+	return null
+
+
+func _days_in_month(y: int, m: int) -> int:
+	match m:
+		1, 3, 5, 7, 8, 10, 12: return 31
+		4, 6, 9, 11: return 30
+		2:
+			var leap = (y % 4 == 0 and y % 100 != 0) or y % 400 == 0
+			return 29 if leap else 28
+	return 30
+
+
+# ---------------------------------------------------------------------------
+# Extended built-ins — analytics
+# ---------------------------------------------------------------------------
+
+func _builtin_analytics(fname: String, args: Array) -> Variant:
+	var arr = args[0] if args.size() > 0 else null
+	match fname:
+		"Between":
+			var v = _to_number(args[0] if args.size() > 0 else 0)
+			var lo = _to_number(args[1] if args.size() > 1 else 0)
+			var hi = _to_number(args[2] if args.size() > 2 else 0)
+			return v >= minf(lo, hi) and v <= maxf(lo, hi)
+		"Bucket":
+			# Bucket(value, size) -> lower bound of the containing bucket.
+			var size = float(_to_number(args[1] if args.size() > 1 else 1))
+			if size == 0.0:
+				return 0
+			var val = float(_to_number(args[0]))
+			var b = floorf(val / size) * size
+			return int(b) if b == floorf(b) else b
+	if typeof(arr) != TYPE_ARRAY:
+		match fname:
+			"GroupBy": return {}
+			"Stats": return {"count": 0, "sum": 0, "min": 0, "max": 0, "avg": 0}
+		return []
+	match fname:
+		"GroupBy":
+			var field = str(args[1]) if args.size() > 1 else ""
+			var out = {}
+			for e in arr:
+				var key = _to_str(e if field == "" else _get_path(e, field))
+				if not out.has(key):
+					out[key] = []
+				out[key].append(e)
+			return out
+		"Pivot":
+			# Pivot(rows, keyField, valueField, agg?) -> [{key, value}]
+			var kf = str(args[1]) if args.size() > 1 else ""
+			var vf = str(args[2]) if args.size() > 2 else ""
+			var agg = str(args[3]) if args.size() > 3 else "sum"
+			var buckets = {}
+			var order: Array = []
+			for e in arr:
+				var key = _to_str(_get_path(e, kf))
+				if not buckets.has(key):
+					buckets[key] = []
+					order.append(key)
+				buckets[key].append(_to_number(_get_path(e, vf)))
+			var out: Array = []
+			for key in order:
+				var vals: Array = buckets[key]
+				var v = 0.0
+				match agg:
+					"sum":
+						for x in vals: v += x
+					"avg":
+						for x in vals: v += x
+						v /= maxf(1.0, float(vals.size()))
+					"count":
+						v = float(vals.size())
+					"min":
+						v = INF
+						for x in vals: v = minf(v, x)
+						if vals.is_empty(): v = 0.0
+					"max":
+						v = -INF
+						for x in vals: v = maxf(v, x)
+						if vals.is_empty(): v = 0.0
+				var r: Variant = v
+				out.append({"key": key, "value": int(v) if v == floorf(v) else r})
+			return out
+		"Top":
+			var n = int(_to_number(args[1] if args.size() > 1 else 5))
+			var field = str(args[2]) if args.size() > 2 else ""
+			var sorted: Array = arr.duplicate()
+			sorted.sort_custom(func(a, b):
+				return _to_number(_get_path(a, field) if field != "" else a) > _to_number(_get_path(b, field) if field != "" else b))
+			return sorted.slice(0, clampi(n, 0, sorted.size()))
+		"Cumulative":
+			var out: Array = []
+			var run = 0.0
+			for e in arr:
+				run += _to_number(e)
+				out.append(int(run) if run == floorf(run) else run)
+			return out
+		"MovingAvg":
+			var win = maxi(1, int(_to_number(args[1] if args.size() > 1 else 3)))
+			var out: Array = []
+			for i in range(arr.size()):
+				var lo = maxi(0, i - win + 1)
+				var s = 0.0
+				var cnt = 0
+				for j in range(lo, i + 1):
+					s += _to_number(arr[j])
+					cnt += 1
+				var v = s / maxf(1.0, float(cnt))
+				out.append(int(v) if v == floorf(v) else v)
+			return out
+		"Change":
+			# Change(values) -> element-wise deltas; Change(values, "pct") -> percent change.
+			var pct = args.size() > 1 and str(args[1]) == "pct"
+			var out: Array = []
+			for i in range(1, arr.size()):
+				var a = _to_number(arr[i - 1])
+				var b = _to_number(arr[i])
+				if pct:
+					out.append(float(b - a) / float(a) * 100.0 if a != 0.0 else 0)
+				else:
+					var d: Variant = b - a
+					out.append(int(d) if d == floorf(d) else d)
+			return out
+		"Histogram":
+			var bins = maxi(1, int(_to_number(args[1] if args.size() > 1 else 10)))
+			if arr.is_empty():
+				return []
+			var mn = INF
+			var mx = -INF
+			for e in arr:
+				var n = _to_number(e)
+				mn = minf(mn, n)
+				mx = maxf(mx, n)
+			var counts: Array = []
+			counts.resize(bins)
+			for i in range(bins):
+				counts[i] = 0
+			var span = mx - mn
+			for e in arr:
+				var n = _to_number(e)
+				var idx = bins - 1 if span == 0.0 else clampi(int(floorf((n - mn) / span * bins)), 0, bins - 1)
+				counts[idx] = int(counts[idx]) + 1
+			return {"min": mn, "max": mx, "bins": bins, "counts": counts}
+		"Stats":
+			if arr.is_empty():
+				return {"count": 0, "sum": 0, "min": 0, "max": 0, "avg": 0}
+			var mn = INF
+			var mx = -INF
+			var sum = 0.0
+			for e in arr:
+				var n = _to_number(e)
+				mn = minf(mn, n)
+				mx = maxf(mx, n)
+				sum += n
+			var avg = sum / arr.size()
+			return {
+				"count": arr.size(),
+				"sum": int(sum) if sum == floorf(sum) else sum,
+				"min": int(mn) if mn == floorf(mn) else mn,
+				"max": int(mx) if mx == floorf(mx) else mx,
+				"avg": int(avg) if avg == floorf(avg) else avg,
+			}
 	return null
 
 

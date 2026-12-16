@@ -24,6 +24,22 @@ var action_names: Array = []        # declared custom action names
 const BUILTIN_FUNCTIONS := [
 	"Count", "First", "Last", "Sum", "Avg", "Min", "Max", "Filter", "Sort",
 	"Round", "Abs", "Floor", "Ceil", "Each",
+	# Collections
+	"Append", "Prepend", "Concat", "Remove", "RemoveAt", "Update", "Toggle",
+	"Includes", "Find", "IndexOf", "Take", "Slice", "Unique", "Reverse",
+	"Range", "Pick", "Shuffle", "Flatten", "Chunk",
+	# Math / finance / units
+	"Pow", "Sqrt", "Random", "Clamp", "Percent", "Lerp", "Allocate",
+	"Payment", "Convert",
+	# Strings / formatting
+	"Format", "Join", "Plural", "Pad", "Upper", "Lower", "Trim",
+	"Capitalize", "Split", "Replace", "Duration", "Default", "MixColor",
+	# Dates / time
+	"Now", "Today", "FormatDate", "AddDays", "AddMonths", "DaysBetween",
+	"MonthsBetween", "StartOf",
+	# Analytics
+	"GroupBy", "Pivot", "Top", "Between", "Bucket", "Cumulative",
+	"MovingAvg", "Change", "Histogram", "Stats",
 ]
 const BUILTIN_ACTIONS := ["Set", "Reset", "Run", "ToAssistant", "OpenUrl"]
 const RESERVED_CALLS := ["Query", "Mutation", "Action"]
@@ -173,7 +189,10 @@ static func _ref_name(schema: Variant) -> String:
 
 
 func is_builtin_function(fname: String) -> bool:
-	return BUILTIN_FUNCTIONS.has(fname)
+	# A library MUST NOT register a custom function named like a built-in,
+	# but when it does (the conformance fixtures use a custom @Upper), the
+	# explicit registration wins so its params checking applies.
+	return BUILTIN_FUNCTIONS.has(fname) and not function_impls.has(fname)
 
 
 func is_action(aname: String) -> bool:

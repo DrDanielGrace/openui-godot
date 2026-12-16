@@ -1,0 +1,36 @@
+name: tests
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  godot-conformance:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download Godot 4 headless Linux
+        run: |
+          curl -L -o godot.zip https://github.com/godotengine/godot/releases/download/4.8-stable/Godot_v4.8-stable_linux.x86_64.zip
+          unzip godot.zip
+          chmod +x Godot_v4.8-stable_linux.x86_64
+          ./Godot_v4.8-stable_linux.x86_64 --version
+
+      - name: Level 1 conformance (64 fixtures)
+        run: ./Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://tests/run_conformance.gd
+
+      - name: Level 2 interactions (12 fixtures)
+        run: ./Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://tests/run_interactions.gd
+
+      - name: Builtin functions (101 checks)
+        run: ./Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://tests/run_functions.gd
+
+      - name: Streaming skeleton placeholders
+        run: ./Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://tests/run_streaming_placeholders.gd
+
+      - name: UI smoke (renderer + themes + security)
+        run: ./Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://tests/run_ui_smoke.gd
+
+      - name: Performance benchmark
+        run: ./Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://tools/bench.gd

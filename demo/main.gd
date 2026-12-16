@@ -107,6 +107,10 @@ func _build_top_bar() -> void:
 	mode_btn.item_selected.connect(_apply_surface_mode)
 	hb.add_child(mode_btn)
 
+	var theme_btn = _pill("◐ Midnight")
+	_theme_btn = theme_btn
+	theme_btn.pressed.connect(func(): _cycle_theme(theme_btn))
+	hb.add_child(theme_btn)
 	var insp = _pill("<> Code")
 	insp.pressed.connect(func(): inspector.visible = not inspector.visible)
 	hb.add_child(insp)
@@ -259,7 +263,7 @@ func _build_hint_bar() -> void:
 	vb.add_theme_constant_override("separation", 2)
 	bar.add_child(vb)
 	hint_status = Label.new()
-	hint_status.text = "⚡ Streaming OpenUI Lang 1.0 → 36 Native Godot Controls · 64/64 + 12/12 Spec"
+	hint_status.text = "⚡ Streaming OpenUI Lang 1.0 → 95 Native Godot Controls · 73 Builtins · 64/64 + 12/12 Spec"
 	hint_status.add_theme_font_size_override("font_size", 12)
 	hint_status.add_theme_color_override("font_color", UITheme.EMERALD)
 	hint_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -272,12 +276,16 @@ func _build_hint_bar() -> void:
 	vb.add_child(hint)
 
 
+func _bbcode_escape(t: String) -> String:
+	return t.replace("[", "[lb]")
+
+
 func _on_chunk(delta: String) -> void:
 	_source_text += delta
 	renderer2d.push_chunk(delta)
 	world.screen.push_chunk(delta)
 	if inspector.visible:
-		inspector_src.text = "[code][font_size=11]" + _source_text.xml_escape() + "[/font_size][/code]"
+		inspector_src.text = "[code][font_size=11]" + _bbcode_escape(_source_text) + "[/font_size][/code]"
 		inspector_src.scroll_to_line(inspector_src.get_line_count())
 
 
@@ -285,7 +293,7 @@ func _on_stream_end() -> void:
 	renderer2d.end_stream()
 	world.screen.end_stream()
 	if inspector.visible:
-		inspector_src.text = "[code][font_size=11]" + _source_text.xml_escape() + "[/font_size][/code]"
+		inspector_src.text = "[code][font_size=11]" + _bbcode_escape(_source_text) + "[/font_size][/code]"
 
 
 var _last_stats = {}
@@ -299,10 +307,32 @@ func _on_parse_updated(stats: Dictionary) -> void:
 		" · streaming" if stats.get("streaming", false) else "",
 	]
 	if hint_status != null:
-		hint_status.text = "⚡ %s OpenUI Lang 1.0 → 36 Native Godot Controls · %d FPS" % [
+		hint_status.text = "⚡ %s OpenUI Lang 1.0 → 95 Native Godot Controls · 73 Builtins · %d FPS" % [
 			"Streaming" if stats.get("streaming", false) else "Rendered",
 			Engine.get_frames_per_second(),
 		]
+
+
+const THEME_CYCLE = ["midnight", "paper", "emerald"]
+const THEME_LABELS = {"midnight": "◐ Midnight", "paper": "☀ Paper", "emerald": "◆ Emerald"}
+var _theme_idx = 0
+var _theme_btn: Button = null
+
+## Hot-switches palette across shell + 2D HUD + 3D diegetic holoscreen.
+## Reactive $state lives in each renderer's runtime and survives the rebuild.
+func _cycle_theme(btn: Button) -> void:
+	_theme_idx = (_theme_idx + 1) % THEME_CYCLE.size()
+	var pname = THEME_CYCLE[_theme_idx]
+	btn.text = THEME_LABELS[pname]
+	if _theme_btn != null and _theme_btn != btn:
+		_theme_btn.text = THEME_LABELS[pname]
+	sfx.play_click()
+	UITheme.apply_palette(pname)
+	theme = UITheme.build()
+	renderer2d.hot_retheme(pname)
+	world.screen.renderer.hot_retheme(pname)
+	dock.add_theme_stylebox_override("panel", UITheme.flat(Color(UITheme.INSET, 0.82), 0, Color(1, 1, 1, 0)))
+	inspector.add_theme_stylebox_override("panel", UITheme.flat(Color(UITheme.CANVAS, 0.94), 10, UITheme.BORDER, 1))
 
 
 func _apply_surface_mode(i: int) -> void:
