@@ -37,7 +37,7 @@ Total in `BUILTIN_FUNCTIONS`: **73**. Every one is exercised by concrete asserti
 | Builtin functions | 101/101 |
 | Streaming skeleton placeholders | 7/7 |
 | UI smoke (components + themes + URL security) | 30/30 |
-| Stream equality vs `@openuidev/lang-core` 1.3.0 | 1,424 prefixes, 100% final-state, 98.0% mid-stream |
+| [Streaming comparison](STREAM_EQUALITY.md) vs `@openuidev/lang-core` 1.3.0 | 24/24 completed samples and 1,405/1,430 pushes matched on the checked fields |
 
 URL security: `Link`/`@OpenUrl`/`Image` allow `https://` only;
 `javascript:`, `file:`, `data:` schemes are blocked and verified by tests.

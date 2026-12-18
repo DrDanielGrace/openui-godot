@@ -1,33 +1,37 @@
-# Stream-Equality Proof — Godot vs `@openuidev/lang-core` 1.3.0
+# Streaming comparison with `@openuidev/lang-core` 1.3.0
 
-`tools/stream_equality.mjs` drives **both** streaming parsers over the exact
-same progressive byte-prefixes (7-byte chunks) of 20 real programs — every
-`tests/fixtures/1.0/streaming`, `grammar` and `evaluation` fixture plus the 4
-demo showcase programs — and compares statement counts, unresolved references,
-orphans, error codes, root presence, and full component-tree shape at **every
-prefix**.
+From the project root, with Godot 4.8 and Node 20+:
 
-- Reference: `@openuidev/lang-core` 1.3.0 (official OpenUI implementation)
-- Ours: pure GDScript `openui_parser.gd` + `openui_evaluator.gd` via
-  `tools/stream_dump.gd` in headless Godot 4.8
-- Harness: `node tools/stream_equality.mjs`
+```bash
+npm install --prefix tools --ignore-scripts
+node tools/stream_equality.mjs
+```
+
+Node is only needed for this comparison. Set `GODOT` to the full executable
+path if Godot is not on PATH or in the standard macOS app location.
+The default command reports prefix differences and fails on missing data
+or a final mismatch. Add `--strict` to fail on any prefix mismatch as well.
 
 ## Measured results
 
 | Metric | Result |
 | --- | --- |
-| Streamed prefixes compared | **1,424** |
-| Final-state equality (all 20 programs) | **20/20 — 100%, zero divergence** |
-| Mid-stream prefix equality | **1,395/1,424 — 98.0%** |
+| Completed programs | **24/24 matched** |
+| Checks after each push, before finalization | **1,405/1,430 matched (98.3%)** |
 
-Final-state equality means that for every program, once the stream completes,
-the Godot implementation produces a **byte-identical semantic result** to the
-reference implementation: same tree, same errors, same unresolved/orphan sets.
+Both parsers receive the four official `streaming` fixtures at their original
+`chunks.json` boundaries. The 16 grammar/evaluation programs and four demo
+programs are split every seven Unicode code points. The last push is measured
+separately from finalization, even when the offsets are identical.
+
+We compare declaration counts (including repeated names), incomplete flags,
+unresolved and orphaned names, error codes, root presence and a traversal of
+component types. This does **not** compare every property, binding, pixel or
+interaction. The conformance and interaction tests cover different behavior.
 
 ## Mid-stream parity work
 
-Getting from naive divergence to 98.0% required matching the reference
-implementation's exact streaming semantics (verified against its source):
+The parser implements these streaming behaviors:
 
 1. **As-if-final tail evaluation** — the reference treats each prefix as if
    the stream ended there (implicit string/bracket closing per spec §4),
@@ -46,21 +50,9 @@ implementation's exact streaming semantics (verified against its source):
 6. **Partial `@name` references** — an incomplete function name mid-stream is
    an *unresolved reference*, not an `unknown-function` error.
 
-## Remaining known micro-divergences (29/1,424 prefixes, 0 final states)
+## Where results differ
 
-All remaining mismatches are mid-stream-only validation-timing nuances in
-truncated expressions, never final-state differences:
-
-- Runtime type errors inside arithmetic/comparison expressions with
-  still-unresolved operands (e.g. a prefix ending mid-`+` or mid-`==`): the
-  reference silently evaluates to null; we surface a `type-mismatch` one
-  chunk earlier. Both converge identically once the expression completes.
-- Custom-function argument validation of non-literal (runtime) arguments: the
-  reference validates only compile-time-literal arguments; we validate runtime
-  values too, surfacing `null-required`/`type-mismatch` for `$state` args a
-  few chunks earlier while their refs are still unresolved.
-
-These reflect the two implementations' different internal architectures
-(reference: materialize-then-validate; ours: validate-during-evaluate) and do
-not affect any completed-stream behavior: **at stream end the results are
-identical for every tested program**.
+25 pushes differed. For example, the multiline ternary can temporarily omit
+a `Text` node and surface an early type error. In the joined-fences case,
+root presence and the incomplete flag can differ while the fence is arriving.
+The command prints representative offsets and fields so these can be inspected.

@@ -1,6 +1,12 @@
 # openui-godot
 
-**A 100% pure GDScript OpenUI Lang 1.0 engine + native Godot 4 renderer.** Zero Node, zero Python, zero WebView, zero bridge — streaming AI-generated UI straight into real `Control` nodes and a diegetic in-world 3D holoscreen.
+**A pure GDScript OpenUI Lang 1.0 engine + native Godot 4 renderer.** Zero Node, zero Python, zero WebView, zero bridge — streaming AI-generated UI straight into real `Control` nodes and a diegetic in-world 3D holoscreen.
+
+```bash
+git clone https://github.com/DrDanielGrace/openui-godot
+cd openui-godot
+./run-demo.sh    # requires Godot 4.8 — launches the demo immediately
+```
 
 ![3D Planet Studio — Midnight Flight Deck](docs/screenshots/1_planet_midnight.png)
 ![Warm Archival Paper theme hot-swap](docs/screenshots/2_planet_paper.png)
@@ -16,9 +22,9 @@
 | Builtin functions — concrete assertions for all 73 | **101/101 passing** |
 | Streaming skeleton placeholders | **7/7 passing** |
 | UI smoke (95 components, 3 themes, reactive bindings, URL security) | **30/30 passing** |
-| Stream equality vs `@openuidev/lang-core` 1.3.0 — [details](docs/STREAM_EQUALITY.md) | **1,424 prefixes · 100% final-state · 98.0% mid-stream** |
+| Selected fields vs `@openuidev/lang-core` 1.3.0 — [details](docs/STREAM_EQUALITY.md) | **24/24 completed programs · 1,405/1,430 pushes (98.3%)** |
 | Streaming benchmark — [details](docs/BENCH.md) | **p50 0.22 ms eval / 11 ms parse per push (200 stmts)** |
-| CI — `.github/workflows/tests.yml` runs all suites on Linux headless | ✅ |
+| CI — `.github/workflows/tests.yml` runs headless on Linux | ✅ |
 
 **Coverage: 95 native Godot 4 components and 73 builtin functions — every one a real implementation, zero stubs.** Full list: [docs/COVERAGE.md](docs/COVERAGE.md).
 
@@ -30,23 +36,25 @@ Run them yourself (headless, no display needed):
 ./run-demo.sh --headless --script res://tests/run_functions.gd
 ./run-demo.sh --headless --script res://tests/run_streaming_placeholders.gd
 ./run-demo.sh --headless --script res://tests/run_ui_smoke.gd
-node tools/stream_equality.mjs   # parser equality vs official lang-core
+# Optional comparison only, requires Node 20+:
+npm install --prefix tools --ignore-scripts
+node tools/stream_equality.mjs
 ```
 
 ## Try the demo
 
 ```bash
-./run-demo.sh          # launches the 3D Aerospace Hangar showcase
+./run-demo.sh          # launches the 3D Planet Studio demo
 ```
 
-Four instant presets stream real OpenUI Lang 1.0 into a **2D HUD dock and an in-world 3D holoscreen simultaneously**:
+Presets stream real OpenUI Lang 1.0 into a **2D HUD dock and an in-world 3D holoscreen simultaneously**. Every preset is a deterministic local stream you can replay with **⟳ Replay Stream** — no key needed. One optional mode uses a real model:
 
-1. **3D Hangar World Director** — sliders bind `$sun_elevation`, `$thruster_power`, `$bloom`, `$hull_tone` and drive a procedural spacecraft: GPUParticles3D thruster plumes, `ProceduralSkyMaterial` sun, ACES + glow bloom, hull repaints, pulsing red-alert strips, orbit camera presets, probe spawning — all via custom `@SetWorldLight` / `@SetCamera` / `@SetThrusters` / `@SetAlertMode` / `@SetHullTone` / `@SpawnProbe` actions.
+1. **3D Planet Studio** — sliders bind `$sun_elevation` and `$thruster_power` and drive the procedural planet scene live: sun position and sky lighting, thruster plume intensity on the orbital satellite, bloom, plus a red-alert mode and camera moves — all through custom `@SetWorldLight` / `@SetCamera` / `@SetThrusters` / `@SetAlertMode` actions. Drag the sliders in the streamed panel itself and watch the world react.
 2. **RPG Merchant & Loadout HUD** — reactive `$credits`, `@Set` buy/equip actions, `RadarChart` loadout comparison, table.
 3. **Native Vector Charts & SVG Showcase** — all six `_draw()` charts + full native SVG primitives (`Svg`/`Circle`/`Path`/`Polygon`/`SvgText`), `ScatterChart`, click-to-flip `Flashcard`, confetti `Celebration` + Tabs, Accordion, Table, TodoList, Form, CodeBlock, Markdown.
-4. **Live AI Prompt** — streams from a real gateway if a key is configured (`THESYS_API_KEY`, `NEBIUS_API_KEY`, `OPENAI_API_KEY`, or local `OLLAMA_URL` — see `.env.example`), otherwise plays a prompt-matched local stream. Keys are read from `.env`, never committed.
+4. **Live AI Prompt** — the one non-preset mode: streams from a real gateway if a key is configured (`THESYS_API_KEY`, `NEBIUS_API_KEY`, `OPENAI_API_KEY`, or local `OLLAMA_URL` — see `.env.example`), otherwise falls back to a prompt-matched local stream. Keys are read from `.env`, never committed.
 
-Extras in the top bar: **3-theme hot-switch** (◐ Midnight / ☀ Paper / ◆ Emerald — flips both the 2D HUD *and* the 3D holoscreen without losing reactive `$state`), surface mode (**Dual 2D + 3D** / **3D Holoscreen Focus** / **2D HUD Focus**), a live `<> OpenUI Lang` source inspector with an FPS/statements/errors pill, and **⟳ Replay Stream**. While a program streams, incomplete containers render as shimmering themed **skeleton placeholders** that resolve into real controls the moment their statements complete. Right-drag orbits the hangar, scroll zooms, and the holoscreen panel itself is *clickable* — a raycast-to-UV mapper pushes real pointer input into its SubViewport.
+Extras in the top bar: **3-theme hot-switch** (◐ Midnight / ☀ Paper / ◆ Emerald — flips both the 2D HUD *and* the 3D holoscreen without losing reactive `$state`), surface mode (**Dual 2D + 3D** / **3D Holoscreen Focus** / **2D HUD Focus**), a live `<> OpenUI Lang` source inspector with an FPS/statements/errors pill, and **⟳ Replay Stream**. While a program streams, incomplete containers render as shimmering themed **skeleton placeholders** that resolve into real controls the moment their statements complete. Right-drag orbits the scene, scroll zooms, and the holoscreen panel itself is *clickable* — a raycast-to-UV mapper pushes real pointer input into its SubViewport.
 
 ## Using it in your own project
 

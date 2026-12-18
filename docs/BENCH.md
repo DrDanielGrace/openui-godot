@@ -7,7 +7,7 @@ OpenUI Lang streams of `Text` statements plus a `root` container, pushed in
 cumulative buffer and re-evaluates the program — worst-case honest cost, no
 memoization tricks.
 
-Reproduce: `/Applications/Godot.app/Contents/MacOS/Godot --headless --path . --script res://tools/bench.gd`
+Reproduce: `./run-demo.sh --headless --script res://tools/bench.gd`
 
 ## Measured results
 
@@ -26,8 +26,8 @@ Reproduce: `/Applications/Godot.app/Contents/MacOS/Godot --headless --path . --s
 - **Evaluation is fast**: p50 of 0.22 ms even at 200 statements — the
   evaluator is incremental in practice because most cost sits in parse.
 - Real LLM-generated UI programs are 1–10 KB. At that scale, per-push parse
-  cost is 2–15 ms, comfortably inside a 60 FPS frame budget (16.7 ms) — the
-  demo streams visibly smooth token-by-token with zero frame drops.
+  cost is 2–15 ms, inside a 60 FPS frame budget (16.7 ms) for typical
+  programs — the demo streams token-by-token smoothly at that scale.
 - 1,000-statement programs (58 KB — far beyond any realistic chat UI
   response) still complete fully correct; late-stream pushes exceed one
   frame. A prefix-memoizing incremental lexer is the noted future

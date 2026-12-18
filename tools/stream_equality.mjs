@@ -3,17 +3,19 @@
 // progressive streamed prefixes. Zero runtime dependency for Godot — this
 // harness is a development-time proof tool only.
 //
-//   node tools/stream_equality.mjs
+//   npm install --prefix tools --ignore-scripts
+//   node tools/stream_equality.mjs [--strict]
 
 import { execFileSync } from "node:child_process";
-import { readFileSync, readdirSync, existsSync, writeFileSync } from "node:fs";
+import { readFileSync, readdirSync, existsSync } from "node:fs";
+import { createRequire } from "node:module";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 
-const LANG_CORE = "/Users/danielgrace/Documents/Software Engineering/Hackathon/agentshield/node_modules/@openuidev/lang-core/dist/index.mjs";
-const GODOT = "/Applications/Godot.app/Contents/MacOS/Godot";
+const { createStreamingParser } = createRequire(import.meta.url)("@openuidev/lang-core");
+process.chdir(fileURLToPath(new URL("../", import.meta.url)));
+const GODOT = process.env.GODOT || (process.platform === "win32" ? "godot" : "./run-demo.sh");
 const CHUNK = 7;
-
-const { createStreamingParser } = await import(LANG_CORE);
 
 // ---------------------------------------------------------------------------
 // Collect input programs: all streaming fixtures + grammar/evaluation samples
@@ -21,10 +23,10 @@ const { createStreamingParser } = await import(LANG_CORE);
 // ---------------------------------------------------------------------------
 const files = [];
 function addDir(dir) {
-  if (!existsSync(dir)) return;
-  for (const caseName of readdirSync(dir)) {
-    const p = join(dir, caseName, "input.oui");
-    if (existsSync(p)) files.push(p);
+  for (const item of readdirSync(dir, { withFileTypes: true })) {
+    if (!item.isDirectory()) continue;
+    const base = `${dir}/${item.name}`;
+    files.push(`${base}/${existsSync(join(base, "chunks.json")) ? "chunks.json" : "input.oui"}`);
   }
 }
 addDir("tests/fixtures/1.0/streaming");
@@ -32,7 +34,7 @@ addDir("tests/fixtures/1.0/grammar");
 addDir("tests/fixtures/1.0/evaluation");
 for (const demo of ["1_hangar_director", "2_rpg_merchant", "3_charts_kitchensink", "4_ai_prompt"]) {
   const p = `demo/showcase/${demo}.oui`;
-  if (existsSync(p)) files.push(p);
+  files.push(p);
 }
 
 // ---------------------------------------------------------------------------
@@ -43,11 +45,15 @@ const out = execFileSync(GODOT, ["--headless", "--path", ".", "--script", "res:/
   encoding: "utf8",
   maxBuffer: 256 * 1024 * 1024,
 });
-const godotFacts = new Map(); // "file:prefix" -> fact
+if (!out.includes("DUMP_DONE")) throw new Error("Godot did not complete the stream dump");
+// The last push and end_stream have the same offset but different validation rules.
+const godotFacts = new Map();
 for (const line of out.split("\n")) {
   if (!line.startsWith("{")) continue;
   const f = JSON.parse(line);
-  godotFacts.set(f.file + ":" + f.prefix, f);
+  const key = `${f.file}:${f.prefix}:${f.final}`;
+  if (godotFacts.has(key)) throw new Error(`Duplicate checkpoint: ${key}`);
+  godotFacts.set(key, f);
 }
 
 // ---------------------------------------------------------------------------
@@ -89,31 +95,26 @@ function normLc(r) {
   };
 }
 
-let total = 0;
-let mismatches = 0;
+const pushed = { total: 0, matched: 0 };
+const completed = { total: 0, matched: 0 };
 const mismatchSamples = [];
 
 for (const file of files) {
   const text = readFileSync(file, "utf8");
   const sp = createStreamingParser(libFor(file), "Stack");
-  const checkpoints = [];
-  for (let pos = CHUNK; pos < text.length; pos += CHUNK) checkpoints.push(pos);
-  if (!checkpoints.includes(text.length)) checkpoints.push(text.length);
-
-  let pos = 0;
-  for (const prefix of checkpoints) {
-    const final = prefix >= text.length;
-    let r = sp.push(text.slice(pos, prefix));
-    pos = prefix;
-    if (final) r = sp.getResult(true);
+  const chars = Array.from(text); // Godot String offsets are Unicode code points, not UTF-16 units.
+  const chunks = file.endsWith("/chunks.json") ? JSON.parse(text) :
+    Array.from({ length: Math.ceil(chars.length / CHUNK) }, (_, i) =>
+      chars.slice(i * CHUNK, (i + 1) * CHUNK).join(""));
+  let prefix = 0;
+  function compare(r, final) {
     const lc = normLc(r);
-    const gd = godotFacts.get("res://" + file + ":" + prefix);
-    total++;
-    if (!gd) {
-      mismatches++;
-      mismatchSamples.push({ file, prefix, problem: "missing godot fact" });
-      continue;
-    }
+    const key = `res://${file}:${prefix}:${final}`;
+    const gd = godotFacts.get(key);
+    if (!gd) throw new Error(`Missing Godot checkpoint: ${key}`);
+    godotFacts.delete(key);
+    const stats = final ? completed : pushed;
+    stats.total++;
     const diffs = [];
     for (const key of ["stmts", "incomplete", "has_root"]) {
       if (lc[key] !== gd[key]) diffs.push(`${key}: lc=${JSON.stringify(lc[key])} gd=${JSON.stringify(gd[key])}`);
@@ -124,17 +125,23 @@ for (const file of files) {
       }
     }
     if (diffs.length > 0) {
-      mismatches++;
-      if (mismatchSamples.length < 24) mismatchSamples.push({ file, prefix, diffs });
-    }
+      if (final || mismatchSamples.length < 8) mismatchSamples.push({ file, prefix, final, diffs });
+    } else stats.matched++;
   }
+  for (const chunk of chunks) {
+    prefix += Array.from(chunk).length;
+    compare(sp.push(chunk), false);
+  }
+  compare(sp.getResult(true), true);
 }
 
-console.log(`stream-equality: ${total} prefixes compared across ${files.length} programs`);
-console.log(`mismatches: ${mismatches}`);
-for (const m of mismatchSamples) {
-  console.log("---", m.file, "prefix", m.prefix);
-  for (const d of m.diffs || [m.problem]) console.log("   ", d);
+if (godotFacts.size || !pushed.total || completed.total !== files.length) {
+  throw new Error("Incomplete or inconsistent checkpoint coverage");
 }
-writeFileSync("/tmp/stream_equality_result.json", JSON.stringify({ total, mismatches, files: files.length }));
-process.exit(mismatches === 0 ? 0 : 1);
+console.log(JSON.stringify({ pushed, completed }));
+for (const m of mismatchSamples) {
+  console.log("---", m.file, m.final ? "final" : "prefix", m.prefix);
+  for (const d of m.diffs) console.log("   ", d);
+}
+if (completed.matched !== completed.total ||
+    (process.argv.includes("--strict") && pushed.matched !== pushed.total)) process.exitCode = 1;

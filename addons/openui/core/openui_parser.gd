@@ -315,6 +315,7 @@ func parse(text: String, final: bool = true) -> Dictionary:
 	var parts := Lexer.split_statements(src)
 	var order: Array = []
 	var stmts := {}
+	var statement_count := 0
 	var incomplete := false
 	if src.strip_edges() == "":
 		incomplete = true
@@ -332,6 +333,8 @@ func parse(text: String, final: bool = true) -> Dictionary:
 		var stmt := _parse_statement(stext)
 		if stmt.is_empty():
 			continue
+		# Count declarations before resolving repeated names to their last value.
+		statement_count += 1
 		if not part["complete"] and needed and stmts.has(stmt["name"]) and not final:
 			continue  # pending statement never replaces a completed one
 		if stmts.has(stmt["name"]):
@@ -339,6 +342,7 @@ func parse(text: String, final: bool = true) -> Dictionary:
 		stmts[stmt["name"]] = stmt
 		order.append(stmt["name"])
 	var program := {
+		"statement_count": statement_count,
 		"order": order,
 		"stmts": stmts,
 		"incomplete": incomplete,
