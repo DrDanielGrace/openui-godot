@@ -7,7 +7,7 @@
 //   node tools/stream_equality.mjs [--strict]
 
 import { execFileSync } from "node:child_process";
-import { readFileSync, readdirSync, existsSync } from "node:fs";
+import { readFileSync, readdirSync, existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -15,7 +15,10 @@ import { fileURLToPath } from "node:url";
 const { createStreamingParser } = createRequire(import.meta.url)("@openuidev/lang-core");
 process.chdir(fileURLToPath(new URL("../", import.meta.url)));
 const GODOT = process.env.GODOT || (process.platform === "win32" ? "godot" : "./run-demo.sh");
-const CHUNK = 7;
+const capture = process.argv.includes("--capture");
+const replay = process.argv.includes("--replay");
+const CHUNK = capture && process.argv.includes("--fine") ? 3 : 7;
+const trace = [];
 
 // ---------------------------------------------------------------------------
 // Collect input programs: all streaming fixtures + grammar/evaluation samples
@@ -36,6 +39,14 @@ for (const demo of ["1_hangar_director", "2_rpg_merchant", "3_charts_kitchensink
   const p = `demo/showcase/${demo}.oui`;
   files.push(p);
 }
+if (replay) {
+  // The model supplies only input strings. Paths and commands are fixed locally.
+  files.length = 0;
+  for (const file of JSON.parse(readFileSync(".streamscope/replay-files.json", "utf8"))) {
+    if (!/^\.streamscope\/replay\/\d+-\d+\/chunks\.json$/.test(file)) throw new Error("Unexpected probe path");
+    files.push(file);
+  }
+}
 
 // ---------------------------------------------------------------------------
 // 1) Godot dump (single headless run for all files).
@@ -44,6 +55,8 @@ const res = files.map((f) => "res://" + f);
 const out = execFileSync(GODOT, ["--headless", "--path", ".", "--script", "res://tools/stream_dump.gd", "--", ...res], {
   encoding: "utf8",
   maxBuffer: 256 * 1024 * 1024,
+  env: { ...process.env, OPENUI_DUMP_CHUNK: String(CHUNK) },
+  timeout: 120000,
 });
 if (!out.includes("DUMP_DONE")) throw new Error("Godot did not complete the stream dump");
 // The last push and end_stream have the same offset but different validation rules.
@@ -106,6 +119,8 @@ for (const file of files) {
   const chunks = file.endsWith("/chunks.json") ? JSON.parse(text) :
     Array.from({ length: Math.ceil(chars.length / CHUNK) }, (_, i) =>
       chars.slice(i * CHUNK, (i + 1) * CHUNK).join(""));
+  const checkpoints = [];
+  if (capture) trace.push({ file, chunks, checkpoints });
   let prefix = 0;
   function compare(r, final) {
     const lc = normLc(r);
@@ -113,6 +128,10 @@ for (const file of files) {
     const gd = godotFacts.get(key);
     if (!gd) throw new Error(`Missing Godot checkpoint: ${key}`);
     godotFacts.delete(key);
+    if (capture) {
+      const godot = Object.fromEntries(Object.keys(lc).map(field => [field, gd[field]]));
+      checkpoints.push({ prefix, final, reference: lc, godot, publishedRoot: gd.published_root });
+    }
     const stats = final ? completed : pushed;
     stats.total++;
     const diffs = [];
@@ -138,10 +157,15 @@ for (const file of files) {
 if (godotFacts.size || !pushed.total || completed.total !== files.length) {
   throw new Error("Incomplete or inconsistent checkpoint coverage");
 }
+if (capture) {
+  mkdirSync(".streamscope", { recursive: true });
+  const name = replay ? "replay" : `trace-${CHUNK}`;
+  writeFileSync(`.streamscope/${name}.json`, JSON.stringify({ pushed, completed, trace }) + "\n");
+}
 console.log(JSON.stringify({ pushed, completed }));
 for (const m of mismatchSamples) {
   console.log("---", m.file, m.final ? "final" : "prefix", m.prefix);
   for (const d of m.diffs) console.log("   ", d);
 }
-if (completed.matched !== completed.total ||
+if ((!replay && completed.matched !== completed.total) ||
     (process.argv.includes("--strict") && pushed.matched !== pushed.total)) process.exitCode = 1;

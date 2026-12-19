@@ -14,6 +14,7 @@ const CHUNK := 7
 
 func _initialize() -> void:
 	var args = OS.get_cmdline_user_args()
+	var width = 3 if OS.get_environment("OPENUI_DUMP_CHUNK") == "3" else CHUNK
 	var fixture_lib = Library.load_from_file("res://tests/fixtures/1.0/library.json")
 	var std_lib = Library.load_from_file("res://addons/openui/spec/standard_library.json")
 	for path in args:
@@ -28,8 +29,8 @@ func _initialize() -> void:
 		if path.ends_with("/chunks.json"):
 			chunks = JSON.parse_string(text)
 		else:
-			for offset in range(0, text.length(), CHUNK):
-				chunks.append(text.substr(offset, CHUNK))
+			for offset in range(0, text.length(), width):
+				chunks.append(text.substr(offset, width))
 		for chunk in chunks:
 			pos += chunk.length()
 			var prog = parser.push_chunk(chunk)
@@ -66,6 +67,7 @@ func _emit(path: String, prefix: int, prog: Dictionary, lib, final: bool) -> voi
 		"orphaned": orph,
 		"errors": codes,
 		"has_root": root_v != null,
+		"published_root": out.get("root") != null,
 		"tree": tree_types,
 	}))
 

@@ -7,3 +7,5 @@ node_modules/
 *.translation
 export_presets.cfg
 .DS_Store
+
+.streamscope/

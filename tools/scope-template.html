@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StreamScope — The final test passed. Rewind.</title>
+<style>
+  :root{
+    --ink:#0d1117;
+    --panel:#141b24;
+    --panel2:#0a0e13;
+    --paper:#f2ede4;
+    --dim:#9aa5b5;
+    --coral:#ff795a;
+    --mint:#74e7bd;
+    --line:rgba(116,231,189,.13);
+    --mono:'Courier New',monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    background:var(--ink);color:var(--paper);
+    font-family:Georgia,serif;padding:26px 34px 24px;
+    background-image:
+      repeating-linear-gradient(0deg,var(--line) 0 1px,transparent 1px 44px),
+      repeating-linear-gradient(90deg,var(--line) 0 1px,transparent 1px 44px);
+  }
+  .wrap{max-width:1370px;margin:0 auto}
+  header{
+    display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+    border-bottom:1px solid rgba(242,237,228,.25);padding-bottom:10px;
+    font:700 13px var(--mono);letter-spacing:.22em;
+  }
+  header .brand{color:var(--mint)}
+  header .right{margin-left:auto;font-size:11px;letter-spacing:.08em;color:var(--dim)}
+  h1{font-size:clamp(28px,4vw,46px);font-weight:900;margin:18px 0 4px;letter-spacing:-.01em}
+  .deck{font-style:italic;color:var(--dim);font-size:16px;margin-bottom:14px}
+  .tabs{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+  .tabs button{
+    font:700 12.5px var(--mono);letter-spacing:.06em;background:transparent;color:var(--paper);
+    border:1px solid rgba(242,237,228,.4);padding:7px 16px;cursor:pointer;border-radius:2px;
+  }
+  .tabs button[aria-pressed="true"]{background:var(--paper);color:var(--ink)}
+  .probes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:12px}
+  .probebtn{
+    text-align:left;cursor:pointer;font-family:inherit;color:var(--paper);
+    background:var(--panel);border:1px solid rgba(242,237,228,.2);border-radius:4px;padding:9px 12px;
+  }
+  .probebtn[aria-pressed="true"]{border-color:var(--coral);box-shadow:0 0 0 1px var(--coral)}
+  .probebtn .t{font-weight:700;font-size:13.5px;display:block;margin-bottom:3px}
+  .probebtn .h{font:700 10.5px var(--mono);letter-spacing:.06em}
+  .probebtn .h.yes{color:var(--mint)}
+  .probebtn .h.no{color:var(--dim)}
+  .hyp{
+    background:var(--panel);border-left:3px solid var(--coral);
+    padding:10px 14px;margin-bottom:12px;font-size:14.5px;line-height:1.45;
+  }
+  .hyp .lbl{font:700 10.5px var(--mono);letter-spacing:.12em;color:var(--coral);display:block;margin-bottom:3px}
+  .meta{
+    display:flex;flex-wrap:wrap;gap:14px;align-items:center;
+    font:700 12px var(--mono);color:var(--dim);margin-bottom:10px;
+  }
+  .meta .field{color:var(--coral)}
+  .meta .novel{color:var(--mint);border:1px solid var(--mint);padding:1px 7px;border-radius:10px}
+  .meta details{font-weight:400}
+  .meta summary{cursor:pointer;color:var(--dim)}
+  .meta summary:hover{color:var(--mint)}
+  .meta .loc{color:var(--paper);margin-top:4px}
+  .sheet{
+    background:var(--panel2);border:1px solid rgba(242,237,228,.18);border-radius:4px;
+    font:13px/1.5 var(--mono);padding:12px 14px;margin-bottom:12px;
+    white-space:pre-wrap;word-break:break-word;max-height:170px;overflow-y:auto;
+  }
+  .sheet .got{color:var(--paper)}
+  .sheet .pending{color:rgba(242,237,228,.32)}
+  .sheet .breakmark{color:var(--coral);font-weight:700}
+  .stripwrap{position:relative;height:44px;margin-bottom:6px}
+  .strip{
+    position:absolute;left:0;right:0;top:20px;height:6px;
+    background:rgba(242,237,228,.14);border-radius:3px;
+  }
+  .mark{position:absolute;top:14px;width:8px;height:18px;border-radius:2px;transform:translateX(-50%)}
+  .mark.same{background:var(--mint)}
+  .mark.diff{background:var(--coral)}
+  .diamond{
+    position:absolute;top:0;width:10px;height:10px;transform:translateX(-50%) rotate(45deg);
+    background:transparent;border:2px solid var(--paper);
+  }
+  .cursor{position:absolute;top:8px;width:2px;height:30px;background:var(--paper);transform:translateX(-50%)}
+  .controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 10px}
+  .controls button{
+    font:700 12px var(--mono);background:var(--panel);color:var(--paper);
+    border:1px solid rgba(242,237,228,.3);border-radius:3px;padding:6px 13px;cursor:pointer;
+  }
+  .controls button:hover{border-color:var(--mint)}
+  .controls input[type=range]{flex:1;min-width:120px;accent-color:var(--coral)}
+  .status{font:700 13px var(--mono);margin-bottom:12px;min-height:18px}
+  .status.diff{color:var(--coral)}
+  .status.same{color:var(--mint)}
+  .sweep{font-size:11.5px;color:var(--dim);font-family:var(--mono);margin-bottom:12px}
+  .panels{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .panel{background:var(--panel);border:1px solid rgba(242,237,228,.2);border-radius:4px;padding:12px 14px}
+  .panel h3{font:700 12px var(--mono);letter-spacing:.12em;color:var(--dim);margin-bottom:8px;text-transform:uppercase}
+  .trees{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:10px;min-height:30px}
+  .node{
+    font:700 11px var(--mono);background:rgba(116,231,189,.12);color:var(--mint);
+    border:1px solid rgba(116,231,189,.35);border-radius:3px;padding:3px 8px;
+  }
+  .facts{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;font-size:12.5px;font-family:var(--mono)}
+  .facts dt{color:var(--dim);font-size:11px;padding-top:1px}
+  .facts dd{margin:0;word-break:break-word}
+  .facts dd.changed{color:var(--coral);font-weight:700}
+  .facts dd.aligned{color:var(--mint)}
+  .mode{font:700 10.5px var(--mono);letter-spacing:.1em;color:var(--dim);margin-bottom:8px;text-transform:uppercase}
+  /* audit */
+  .big{font-size:clamp(24px,3.4vw,38px);font-weight:900;margin:6px 0 10px;color:var(--mint)}
+  .explain{font-size:14px;color:var(--dim);max-width:90ch;line-height:1.55;margin-bottom:16px}
+  .diag{background:var(--panel);border-left:3px solid var(--coral);padding:10px 14px;margin-bottom:8px;font-size:14px;line-height:1.5}
+  .diag .lbl{font:700 10.5px var(--mono);letter-spacing:.12em;color:var(--coral);display:block;margin-bottom:3px}
+  .schedules{display:flex;flex-direction:column;gap:10px;margin:14px 0}
+  .sched{background:var(--panel);border:1px solid rgba(242,237,228,.2);border-radius:4px;padding:12px 16px}
+  .sched .nums{display:flex;flex-wrap:wrap;gap:22px;font-family:var(--mono);margin-bottom:6px}
+  .sched .n{font-size:22px;font-weight:700}
+  .sched .n small{display:block;font-size:10px;color:var(--dim);font-weight:400;letter-spacing:.08em;text-transform:uppercase}
+  .sched details{margin-top:6px}
+  .sched summary{cursor:pointer;font:700 11.5px var(--mono);color:var(--dim)}
+  .sched summary:hover{color:var(--mint)}
+  .sched ul{list-style:none;margin:6px 0 0;padding:0;font:12px var(--mono)}
+  .sched li{padding:3px 0;border-bottom:1px solid rgba(242,237,228,.08);color:var(--coral)}
+  .sched li.art{color:var(--dim)}
+  footer{
+    margin-top:22px;padding-top:10px;border-top:1px solid rgba(242,237,228,.25);
+    font:700 11px var(--mono);letter-spacing:.06em;color:var(--dim);
+  }
+  .sched li,.meta .loc,.meta details{overflow-wrap:anywhere;min-width:0}
+  .sheet{font-size:17px}
+  .facts{font-size:15px}
+  .facts dt{font-size:13px}
+  .sheet .pending{color:#8c97aa}
+  .wrap{overflow-wrap:anywhere}
+  .panels{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #stats .nums{display:flex;flex-wrap:wrap;gap:34px;padding:6px 0 2px}
+  #stats .n{font-size:38px}
+  #stats .n small{font-size:11px}
+  #example{
+    font:700 14px var(--mono);background:var(--panel2);color:var(--paper);
+    border:1px solid rgba(242,237,228,.4);border-radius:3px;padding:7px 10px;max-width:100%;
+  }
+  #picker label{font:700 11px var(--mono);letter-spacing:.08em;color:var(--dim);text-transform:uppercase}
+  #triptych{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:12px 0 16px}
+  #triptych .panel.mid{border-color:var(--coral);box-shadow:0 0 0 1px var(--coral)}
+  #triptych .prefix{font:700 15px var(--mono);color:var(--paper);margin-bottom:6px;overflow-wrap:anywhere}
+  #triptych .snippet{
+    font:14px/1.5 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere;
+    background:var(--panel2);border-radius:3px;padding:8px 10px;margin-bottom:8px;min-height:60px;
+  }
+  #triptych .snippet .got{color:#fff}
+  #triptych .snippet .rest{color:#8c97aa}
+  #triptych .snippet .brk{color:var(--coral);font-weight:700}
+  #triptych .verdict{font:700 16px var(--mono)}
+  #triptych .verdict.same{color:var(--mint)}
+  #triptych .verdict.diff{color:var(--coral)}
+  #triptych .who{font:16px var(--mono);color:var(--dim);margin-top:3px;overflow-wrap:anywhere}
+  .pickbtn[aria-pressed="true"]{border-color:var(--mint);box-shadow:0 0 0 1px var(--mint)}
+  .hidden{display:none}
+  @media (max-width:760px){
+    body{padding:14px 12px 20px}
+    .probes{grid-template-columns:1fr 1fr}
+    .panels{grid-template-columns:1fr}
+    #triptych{grid-template-columns:1fr}
+    .sheet{max-height:130px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <svg width="34" height="24" viewBox="0 0 34 24" role="img" aria-label="Signal mark">
+      <rect x="0" y="0" width="34" height="24" rx="2" fill="#0a0e13" stroke="#74e7bd" stroke-width="1"/>
+      <polyline points="3,12 8,12 10,5 13,19 16,8 18,12 23,12 25,9 28,15 31,12" fill="none" stroke="#ff795a" stroke-width="1.6"/>
+    </svg>
+    <span class="brand">STREAMSCOPE / GODOT × OPENUI</span>
+    <span class="right" id="hdr-right"></span>
+  </header>
+  <h1>The final test passed. Rewind.</h1>
+  <p class="deck" id="deck">Savant proposed new inputs. Two parsers replayed every split.</p>
+
+  <div class="tabs">
+    <button type="button" id="deep-tab" aria-pressed="false" class="hidden">Find the blind spots</button>
+    <button type="button" id="replay-tab" aria-pressed="true">Replay the probes</button>
+    <button type="button" id="audit-tab" aria-pressed="false">Inspect the original traces</button>
+  </div>
+
+  <section id="deep-view" class="hidden">
+ <div id="stats" class="sched"></div>
+ <p class="explain">We replayed 24 programs five ways. A blind spot is a mismatch at a position skipped by all four coarser schedules. An isolated one disappears just one character either side.</p>
+ <div id="predictions" class="probes"></div>
+ <div id="review" class="hyp"></div>
+ <div id="picker" class="controls"><label for="example">All isolated cases · independently checked</label><select id="example"></select></div>
+ <div id="word-result" class="status"></div>
+ <div id="triptych"></div>
+ <p class="explain">Only the unresolved-name field is shown here. Both neighbors agree across all seven fields. All 24 final results matched on those fields in each schedule. This tests what sampling misses, not which parser is correct.</p>
+</section>
+
+  <section id="replay-view">
+    <div class="probes" id="probes"></div>
+    <div class="hyp"><span class="lbl">Savant hypothesis</span><span id="hyp-text"></span></div>
+    <div class="meta" id="meta"></div>
+    <div class="sheet" id="sheet"></div>
+    <div class="stripwrap" id="stripwrap"><div class="strip"></div></div>
+    <div class="controls">
+      <button type="button" id="prev">← Prev</button>
+      <input type="range" id="cut" min="1" value="1" aria-label="Split position">
+      <button type="button" id="next">Next →</button>
+      <button type="button" id="predicted">Predicted split</button>
+      <button type="button" id="finish">Finish stream</button>
+      <button type="button" id="play">Play</button>
+    </div>
+    <div class="status" id="status" aria-live="polite"></div>
+    <div class="sweep" style="margin-bottom:4px">Diamond = Savant’s split · Coral = any field differs · Mint = all seven match</div>
+    <div class="sweep">Each marker is a separate two-chunk replay of the same input — a sweep of independent splits, not one continuous run.</div>
+    <div class="panels">
+      <div class="panel"><h3>OpenUI reference</h3><div class="mode" id="mode-a"></div><div class="trees" id="tree-a"></div><dl class="facts" id="facts-a"></dl></div>
+      <div class="panel"><h3>Godot port</h3><div class="mode" id="mode-b"></div><div class="trees" id="tree-b"></div><dl class="facts" id="facts-b"></dl></div>
+    </div>
+  </section>
+
+  <section id="audit-view" class="hidden">
+    <div class="big">Every finished program matched.</div>
+    <p class="explain">7 or 3 Unicode code points per push; four fixtures retain their original boundaries. Raw includes a non-null internal value mistaken for a visible root. Corrected compares the published root. Repeated checkpoints are not unique bugs.</p>
+    <div class="diag"><span class="lbl">Savant hypothesis — diagnosis</span><span id="diagnosis"></span></div>
+    <div class="diag"><span class="lbl">Savant hypothesis — comparator</span><span id="comparator"></span></div>
+    <p class="explain">Reviewer note: the replays establish differences on seven fields, not full parse equivalence, causality or a violation of the spec. The prompt explicitly asked Savant to check the root measurement.</p>
+    <div class="schedules" id="schedules"></div>
+  </section>
+
+  <footer id="foot">Selected parser fields, not pixels · Saved replay · No execution of model code</footer>
+</div>
+
+<script>
+const data=/*DATA*/null;
+const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
+const FACTKEYS=['stmts','incomplete','unresolved','orphaned','errors','has_root','tree'];
+
+
+let selected=data.analysis.probes.findIndex(p=>p.first.endsWith('@Count'));
+if(selected<0)selected=0;
+let cut=data.results[selected].prediction.cut,final=false;
+let timer=null;
+function stopPlay(){if(timer){clearInterval(timer);timer=null;document.getElementById('play').textContent='Play'}}
+
+function renderProbes(){
+  const box=document.getElementById('probes');
+  box.textContent='';
+  data.analysis.probes.forEach((p,i)=>{
+    const b=el('button','probebtn');
+    b.type='button';
+    b.dataset.probe=String(i);
+    b.setAttribute('aria-pressed',String(i===selected));
+    b.append(el('span','t',p.title));
+    b.append(el('span','h '+(data.results[i].prediction.hit?'yes':'no'),data.results[i].prediction.hit?'Reproduced':'Not reproduced'));
+    b.addEventListener('click',()=>{stopPlay();selectProbe(i)});
+    box.append(b);
+  });
+}
+
+function selectProbe(i){selected=i;cut=data.results[i].prediction.cut;final=false;render()}
+
+function fmtVal(v){
+  if(Array.isArray(v))return v.length?v.join(', '):'—';
+  if(typeof v==='boolean')return v?'true':'false';
+  return String(v);
+}
+
+function panelFacts(dl,facts,changed){
+  dl.textContent='';
+  for(const k of FACTKEYS){
+    if(k==='tree')continue;
+    const dd=el('dd',changed.includes(k)?'changed':'aligned',fmtVal(facts[k]));
+    dl.append(el('dt',null,k),dd);
+  }
+}
+
+function render(){
+  const r=data.results[selected], p=data.analysis.probes[selected], t=r.tests[cut-1], pair=final?t.final:t.first;
+  renderProbes();
+  document.getElementById('hyp-text').textContent=p.hypothesis;
+  const meta=document.getElementById('meta');
+  meta.textContent='';
+  meta.append(el('span','field','Predicted field: '+p.field));
+  if(r.novel)meta.append(el('span','novel','New input'));
+  meta.append(el('span',null,'Predicted field differs at '+r.hits+' / '+r.tests.length+' splits'));
+  const det=el('details');
+  det.append(el('summary',null,'Suggested code location (not guaranteed)'));
+  det.append(el('div','loc',p.source+' · line '+p.line+' · probe source line '+r.sourceLine));
+  meta.append(det);
+
+  // code sheet with break at this test's split position
+  const sheet=document.getElementById('sheet');
+  sheet.textContent='';
+  const pos=Math.min(Math.max(t.cut,0),r.program.length);
+  sheet.append(el('span','got',r.program.slice(0,pos)));
+  if(!final)sheet.append(el('span','breakmark','┃'));
+  sheet.append(el('span',final?'got':'pending',r.program.slice(pos)));
+
+  // split strip
+  const wrap=document.getElementById('stripwrap');
+  for(const m of wrap.querySelectorAll('.mark,.diamond,.cursor'))m.remove();
+  const len=Math.max(r.program.length,1);
+  r.tests.forEach((tt,i)=>{
+    const m=el('span','mark '+(tt.changed.length?'diff':'same'));
+    m.style.left=(100*tt.cut/len)+'%';
+    m.title='split '+tt.cut;
+    m.style.cursor='pointer';m.addEventListener('click',()=>{stopPlay();cut=tt.cut;final=false;render()});
+    wrap.append(m);
+  });
+  if(p.first&&p.first.length){
+    const d=el('span','diamond');
+    d.style.left=(100*Math.min(p.first.length,len)/len)+'%';
+    d.title='first chunk boundary';
+    wrap.append(d);
+  }
+  const cur=el('span','cursor');
+  cur.style.left=(100*t.cut/len)+'%';
+  wrap.append(cur);
+
+  // controls state
+  const range=document.getElementById('cut');
+  range.max=String(r.tests.length);
+  range.value=String(cut);
+  document.getElementById('finish').textContent=final?'Rewind':'Finish stream';
+
+  // status
+  const st=document.getElementById('status');
+  if(final){
+    st.textContent=t.clean?'Matched · valid Stack':'Not a clean match';
+    st.className='status '+(t.clean?'same':'diff');
+  }else{
+    st.textContent=t.changed.length?('Differences: '+t.changed.join(', ')):'Matched';
+    st.className='status '+(t.changed.length?'diff':'same');
+  }
+
+  st.textContent='Split '+cut+' / '+r.tests.length+' · '+st.textContent;
+
+  // panels
+  for(const [side,facts] of [['a',pair.reference],['b',pair.godot]]){
+    document.getElementById('mode-'+side).textContent=(final?'final state':'first checkpoint')+' · '+(side==='a'?'reference':'godot');
+    const trees=document.getElementById('tree-'+side);
+    trees.textContent='';
+    for(const n of facts.tree)trees.append(el('span','node',n));
+    if(!facts.tree.length)trees.append(el('span','node','(empty)'));
+    const highlighted=final?[]:t.changed;
+    trees.style.outline=highlighted.includes('tree')?'1px solid var(--coral)':'none';
+    panelFacts(document.getElementById('facts-'+side),facts,highlighted);
+  }
+}
+
+document.getElementById('cut').addEventListener('input',e=>{stopPlay();final=false;cut=Number(e.target.value);render()});
+document.getElementById('prev').addEventListener('click',()=>{stopPlay();final=false;const r=data.results[selected];cut=Math.max(1,cut-1);render()});
+document.getElementById('next').addEventListener('click',()=>{stopPlay();final=false;const r=data.results[selected];cut=Math.min(r.tests.length,cut+1);render()});
+document.getElementById('predicted').addEventListener('click',()=>{stopPlay();cut=data.results[selected].prediction.cut;final=false;render()});
+document.getElementById('finish').addEventListener('click',()=>{stopPlay();final=!final;render()});
+document.getElementById('play').addEventListener('click',()=>{
+  if(timer){stopPlay();return}
+  const r=data.results[selected];
+  cut=1;final=false;render();
+  document.getElementById('play').textContent='Stop';
+  timer=setInterval(()=>{
+    if(cut<r.tests.length){cut+=1;final=false}
+    else if(!final){final=true}
+    else{stopPlay();render();return}
+    render();
+  },700);
+});
+
+// tabs
+const deep=data.deep;
+const base=f=>f.endsWith('/input.oui')?f.split('/').at(-2):f.split('/').pop();
+const DECK='Savant proposed new inputs. Two parsers replayed every split.';
+function showTab(w){
+  stopPlay();
+  for(const [tab,view] of [['deep','deep-view'],['replay','replay-view'],['audit','audit-view']]){
+    document.getElementById(tab+'-tab').setAttribute('aria-pressed',String(w===tab));
+    document.getElementById(view).classList.toggle('hidden',w!==tab);
+  }
+  const hdr=document.getElementById('hdr-right'),deck=document.getElementById('deck');
+  if(w==='deep'&&deep){
+    hdr.textContent='SubQ Savant 1.4 · One request · '+deep.answer.inputTokens.toLocaleString('en-US')+' input tokens';
+    hdr.style.color='var(--mint)';hdr.style.fontSize='15px';
+    deck.textContent='One character can hide a disagreement. Compare three neighboring moments in the same stream.';
+  }else{
+    hdr.textContent='Probe run · '+data.inputTokens.toLocaleString('en-US')+' input tokens · SubQ Savant 1.4';
+    hdr.style.color='';hdr.style.fontSize='';
+    deck.textContent=DECK;
+  }
+}
+document.getElementById('deep-tab').addEventListener('click',()=>showTab('deep'));
+document.getElementById('replay-tab').addEventListener('click',()=>showTab('replay'));
+document.getElementById('audit-tab').addEventListener('click',()=>showTab('audit'));
+
+// audit view
+document.getElementById('diagnosis').textContent=data.analysis.diagnosis;
+document.getElementById('comparator').textContent=data.analysis.comparator;
+const sch=document.getElementById('schedules');
+for(const s of data.schedules){
+  const card=el('div','sched');
+  const nums=el('div','nums');
+  for(const [v,l] of [[s.width,'code points per push'],[s.total,'checkpoints'],[s.finals,'finished programs'],[s.raw,'raw differences'],[s.artifacts.length,'artifacts'],[s.differences.length,'corrected differences']]){
+    const n=el('div','n',String(v));
+    n.append(el('small',null,l));
+    nums.append(n);
+  }
+  card.append(nums);
+  if(s.differences.length){
+    const det=el('details');
+    det.append(el('summary',null,s.differences.length+' corrected differences'));
+    const ul=el('ul');
+    for(const d of s.differences)ul.append(el('li',null,d.file+' · '+d.prefix+' · fields: '+d.fields.join(', ')));
+    det.append(ul);
+    card.append(det);
+  }
+  if(s.artifacts.length){
+    const det2=el('details');
+    det2.append(el('summary',null,s.artifacts.length+' artifacts'));
+    const ul2=el('ul');
+    for(const a of s.artifacts)ul2.append(el('li','art',a.file+' · prefix '+a.prefix));
+    det2.append(ul2);
+    card.append(det2);
+  }
+  sch.append(card);
+}
+
+if(deep){
+  document.getElementById('deep-tab').classList.remove('hidden');
+  const words=deep.wordHits!==undefined;
+  if(words){
+   document.querySelector('#deep-view .explain').textContent='We replayed 24 programs six ways. '+deep.missed+' differences fell between the positions sampled by four coarser schedules. '+deep.isolated.length+' lasted one character. A sixth check sampled word endings to see how many it could catch.';
+   const fix=el('div','hyp');
+   fix.append(el('span','lbl','A cheaper regression check?'));
+   fix.append(el('span',null,'Word endings caught '+deep.wordHits+' of '+deep.isolated.length+'. Checking @names at their ends and before a lowercase-to-uppercase change covers '+deep.projectedHits+' of '+deep.isolated.length+' in '+deep.projected.length+' positions on this saved trace. Designed after inspection, not an independent test.'));
+   document.getElementById('triptych').after(fix);
+  }
+  const stats=el('div','nums');
+  const cards=[[deep.total.toLocaleString('en-US'),'intermediate checks'],[deep.missed,'missed by 4 schedules'],[deep.isolated.length,'isolated differences'],[deep.verified+' / '+deep.checked.length,words?'word checks verified':'Savant picks verified']];
+  for(const [v,l] of cards){
+    const n=el('div','n',String(v)); n.append(el('small',null,l));stats.append(n);
+  }
+  document.getElementById('stats').append(stats);
+  if(words){
+    const wp=el('p','explain','Four positions were supplied to Savant. Verified means the field and the word-end verdict match independent replay, not that the explanation is proven.');
+    document.getElementById('stats').after(wp);
+  }
+
+  const sel=document.getElementById('example');
+  deep.isolated.forEach((rec,i)=>{
+    const o=el('option',null,base(rec.file)+' · '+rec.prefix);
+    o.value=String(i);
+    sel.append(o);
+  });
+
+  const picks=document.getElementById('predictions');
+  const review=document.getElementById('review');
+  const tri=document.getElementById('triptych');
+
+  function clearPicks(){
+    for(const b of picks.querySelectorAll('[data-pick]'))b.setAttribute('aria-pressed','false');
+  }
+  function findIsolated(file,prefix){
+    return deep.isolated.findIndex(r=>r.file===file&&r.prefix===prefix);
+  }
+  function renderTriptych(rec){
+    tri.textContent='';
+    const note=document.getElementById('word-result');note.textContent=words?(rec.caught?'Word-end check: caught':'Word-end check: missed inside a longer name'):'';
+    rec.neighbors.forEach((n,ni)=>{
+      const panel=el('div','panel'+(ni===1?' mid':''));
+      panel.append(el('div','prefix',n.prefix));
+      const sn=el('div','snippet');
+      sn.append(el('span','got',n.before));
+      sn.append(el('span','brk','┃'));
+      sn.append(el('span','rest',n.after));
+      panel.append(sn);
+      const diff=n.changed.length>0;
+      const v=el('div','verdict '+(diff?'diff':'same'),diff?('Different'+(ni===1?': '+n.changed.join(', '):'')):'Matched');
+      panel.append(v);
+      panel.append(el('div','who','Reference: '+(n.reference.join(', ')||'none')));
+      panel.append(el('div','who','Godot: '+(n.godot.join(', ')||'none')));
+      tri.append(panel);
+    });
+  }
+  function showIndependent(i){
+    sel.value=String(i);
+    const rec=deep.isolated[i];
+    review.textContent='';
+    review.append(el('span','lbl','Independent replay'));
+    review.append(el('span',null,base(rec.file)+' · '+rec.prefix));
+    renderTriptych(rec);
+  }
+  function showPick(i){
+    clearPicks();
+    const c=deep.checked[i];
+    const btn=picks.querySelector('[data-pick="'+i+'"]');
+    if(btn)btn.setAttribute('aria-pressed','true');
+    review.textContent='';
+    review.append(el('span','lbl',words?'Savant review of a supplied position':'Savant suggestion'));
+    review.append(el('span',null,c.reason+' — '+base(c.file)+' · '+c.prefix));
+    if(c.valid){
+      const idx=findIsolated(c.file,c.prefix);
+      if(idx>=0){
+        sel.value=String(idx);
+        renderTriptych(deep.isolated[idx]);
+        return;
+      }
+    }
+    tri.textContent='';sel.selectedIndex=-1;document.getElementById('word-result').textContent='';
+    review.append(el('div',null,'Not verified against the isolated cases. Browse independently checked examples below.'));
+  }
+  deep.checked.forEach((c,i)=>{
+    const b=el('button','probebtn pickbtn');
+    b.type='button';
+    b.dataset.pick=String(i);
+    b.setAttribute('aria-pressed','false');
+    b.append(el('span','t',base(c.file)+' · '+c.prefix+(words?(c.caught?' · sampled':' · missed'):'')));
+    b.append(el('span','h '+(c.valid?'yes':'no'),c.valid?'Verified':'Not verified'));
+    b.addEventListener('click',()=>showPick(i));
+    picks.append(b);
+  });
+  sel.addEventListener('change',()=>{clearPicks();showIndependent(Number(sel.value))});
+
+  const firstValid=deep.checked.findIndex(c=>c.valid&&findIsolated(c.file,c.prefix)>=0);
+  if(firstValid>=0)showPick(firstValid);
+  else if(deep.isolated.length)showIndependent(0);
+
+  showTab('deep');
+}else{
+  showTab('replay');
+}
+
+render();
+</script>
+</body>
+</html>

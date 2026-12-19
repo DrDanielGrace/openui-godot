@@ -1,0 +1,5491 @@
+{
+  "answer": {
+    "model": "subq-savant-1.4",
+    "digest": "1fd20b382c89b95cd52818471352ccfeff549e6b4ea057a45b482e2a158933a9",
+    "inputTokens": 4097710,
+    "analysis": {
+      "caveat": "Word-end sampling is a heuristic, not a tokenizer; a missing word checkpoint is not evidence that a prefix is correct.",
+      "diagnosis": "The word schedule splits only at ASCII word-run ends, so it misses mismatches inside longer identifiers such as @SetWorldLight and @SetCamera, where the prefix @Set is already a valid action name.",
+      "findings": [
+        {
+          "caught": true,
+          "field": "unresolved",
+          "file": "demo/showcase/2_rpg_merchant.oui",
+          "prefix": 1333,
+          "reason": "@Set before \"(\": reference keeps \"Set\" unresolved, Godot clears it as a known action. The word run ends at \"Set\" because \"(\" is non-word."
+        },
+        {
+          "caught": false,
+          "field": "unresolved",
+          "file": "demo/showcase/1_hangar_director.oui",
+          "prefix": 487,
+          "reason": "Inside @SetWorldLight: at \"@Set\" before \"W\", reference has \"Set\", Godot has []. The word run continues through \"SetWorldLight\"."
+        },
+        {
+          "caught": true,
+          "field": "unresolved",
+          "file": "tests/fixtures/1.0/evaluation/008-builtin-sort-locale/input.oui",
+          "prefix": 179,
+          "reason": "@Sort before \"(\": reference has \"Sort\", Godot has []. The word run ends at \"Sort\" because \"(\" is non-word."
+        },
+        {
+          "caught": false,
+          "field": "unresolved",
+          "file": "demo/showcase/1_hangar_director.oui",
+          "prefix": 1147,
+          "reason": "Inside @SetCamera: at \"@Set\" before \"C\", reference has \"Set\", Godot has []. The word run continues through \"SetCamera\"."
+        }
+      ]
+    }
+  },
+  "schedules": [
+    {
+      "width": 7,
+      "total": 1430,
+      "finals": 24,
+      "raw": 25,
+      "artifacts": [
+        {
+          "file": "tests/fixtures/1.0/grammar/003-fence-multiple-joined/input.oui",
+          "prefix": 35
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/012-kind-query-dollar-name/input.oui",
+          "prefix": 56
+        },
+        {
+          "file": "demo/showcase/2_rpg_merchant.oui",
+          "prefix": 189
+        },
+        {
+          "file": "demo/showcase/3_charts_kitchensink.oui",
+          "prefix": 182
+        },
+        {
+          "file": "demo/showcase/4_ai_prompt.oui",
+          "prefix": 182
+        }
+      ],
+      "differences": [
+        {
+          "file": "tests/fixtures/1.0/streaming/003-multiline-ternary-across-chunks/chunks.json",
+          "prefix": 42,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/streaming/003-multiline-ternary-across-chunks/chunks.json",
+          "prefix": 53,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/grammar/003-fence-multiple-joined/input.oui",
+          "prefix": 21,
+          "fields": [
+            "incomplete"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/001-kind-classify/input.oui",
+          "prefix": 84,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/010-function-registered/input.oui",
+          "prefix": 49,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/010-function-registered/input.oui",
+          "prefix": 56,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/011-function-null-required-arg/input.oui",
+          "prefix": 77,
+          "fields": [
+            "errors"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/011-function-null-required-arg/input.oui",
+          "prefix": 119,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/011-function-null-required-arg/input.oui",
+          "prefix": 126,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "demo/showcase/1_hangar_director.oui",
+          "prefix": 497,
+          "fields": [
+            "unresolved"
+          ]
+        },
+        {
+          "file": "demo/showcase/1_hangar_director.oui",
+          "prefix": 546,
+          "fields": [
+            "unresolved"
+          ]
+        },
+        {
+          "file": "demo/showcase/1_hangar_director.oui",
+          "prefix": 791,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "demo/showcase/1_hangar_director.oui",
+          "prefix": 798,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "demo/showcase/2_rpg_merchant.oui",
+          "prefix": 343,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "demo/showcase/2_rpg_merchant.oui",
+          "prefix": 378,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "demo/showcase/4_ai_prompt.oui",
+          "prefix": 497,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "demo/showcase/4_ai_prompt.oui",
+          "prefix": 504,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "demo/showcase/4_ai_prompt.oui",
+          "prefix": 553,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "demo/showcase/4_ai_prompt.oui",
+          "prefix": 637,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "demo/showcase/4_ai_prompt.oui",
+          "prefix": 644,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        }
+      ]
+    },
+    {
+      "width": 3,
+      "total": 3312,
+      "finals": 24,
+      "raw": 90,
+      "artifacts": [
+        {
+          "file": "tests/fixtures/1.0/grammar/003-fence-multiple-joined/input.oui",
+          "prefix": 30
+        },
+        {
+          "file": "tests/fixtures/1.0/grammar/003-fence-multiple-joined/input.oui",
+          "prefix": 33
+        },
+        {
+          "file": "tests/fixtures/1.0/grammar/004-comment-strip/input.oui",
+          "prefix": 9
+        },
+        {
+          "file": "tests/fixtures/1.0/grammar/004-comment-strip/input.oui",
+          "prefix": 12
+        },
+        {
+          "file": "tests/fixtures/1.0/grammar/005-lex-escapes/input.oui",
+          "prefix": 9
+        },
+        {
+          "file": "tests/fixtures/1.0/grammar/005-lex-escapes/input.oui",
+          "prefix": 12
+        },
+        {
+          "file": "tests/fixtures/1.0/grammar/006-lex-minus-and-skip/input.oui",
+          "prefix": 9
+        },
+        {
+          "file": "tests/fixtures/1.0/grammar/006-lex-minus-and-skip/input.oui",
+          "prefix": 12
+        },
+        {
+          "file": "tests/fixtures/1.0/grammar/008-expr-precedence-and-keys/input.oui",
+          "prefix": 9
+        },
+        {
+          "file": "tests/fixtures/1.0/grammar/008-expr-precedence-and-keys/input.oui",
+          "prefix": 12
+        },
+        {
+          "file": "tests/fixtures/1.0/grammar/009-member-digits-field/input.oui",
+          "prefix": 9
+        },
+        {
+          "file": "tests/fixtures/1.0/grammar/009-member-digits-field/input.oui",
+          "prefix": 12
+        },
+        {
+          "file": "tests/fixtures/1.0/grammar/010-roundtrip-tree/input.oui",
+          "prefix": 9
+        },
+        {
+          "file": "tests/fixtures/1.0/grammar/010-roundtrip-tree/input.oui",
+          "prefix": 12
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/001-kind-classify/input.oui",
+          "prefix": 9
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/001-kind-classify/input.oui",
+          "prefix": 12
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/003-ref-cycle/input.oui",
+          "prefix": 9
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/003-ref-cycle/input.oui",
+          "prefix": 12
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/004-duplicate-later-wins/input.oui",
+          "prefix": 9
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/004-duplicate-later-wins/input.oui",
+          "prefix": 12
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/005-op-coerce-values/input.oui",
+          "prefix": 9
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/005-op-coerce-values/input.oui",
+          "prefix": 12
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/006-member-pluck-and-null/input.oui",
+          "prefix": 9
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/006-member-pluck-and-null/input.oui",
+          "prefix": 12
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/008-builtin-sort-locale/input.oui",
+          "prefix": 9
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/008-builtin-sort-locale/input.oui",
+          "prefix": 12
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/010-function-registered/input.oui",
+          "prefix": 9
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/010-function-registered/input.oui",
+          "prefix": 12
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/011-function-null-required-arg/input.oui",
+          "prefix": 9
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/011-function-null-required-arg/input.oui",
+          "prefix": 12
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/012-kind-query-dollar-name/input.oui",
+          "prefix": 54
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/012-kind-query-dollar-name/input.oui",
+          "prefix": 57
+        },
+        {
+          "file": "demo/showcase/1_hangar_director.oui",
+          "prefix": 162
+        },
+        {
+          "file": "demo/showcase/1_hangar_director.oui",
+          "prefix": 165
+        },
+        {
+          "file": "demo/showcase/2_rpg_merchant.oui",
+          "prefix": 186
+        },
+        {
+          "file": "demo/showcase/2_rpg_merchant.oui",
+          "prefix": 189
+        },
+        {
+          "file": "demo/showcase/3_charts_kitchensink.oui",
+          "prefix": 180
+        },
+        {
+          "file": "demo/showcase/3_charts_kitchensink.oui",
+          "prefix": 183
+        },
+        {
+          "file": "demo/showcase/4_ai_prompt.oui",
+          "prefix": 180
+        },
+        {
+          "file": "demo/showcase/4_ai_prompt.oui",
+          "prefix": 183
+        }
+      ],
+      "differences": [
+        {
+          "file": "tests/fixtures/1.0/streaming/003-multiline-ternary-across-chunks/chunks.json",
+          "prefix": 42,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/streaming/003-multiline-ternary-across-chunks/chunks.json",
+          "prefix": 53,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/grammar/003-fence-multiple-joined/input.oui",
+          "prefix": 15,
+          "fields": [
+            "incomplete"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/grammar/003-fence-multiple-joined/input.oui",
+          "prefix": 18,
+          "fields": [
+            "incomplete"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/grammar/003-fence-multiple-joined/input.oui",
+          "prefix": 21,
+          "fields": [
+            "incomplete"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/001-kind-classify/input.oui",
+          "prefix": 81,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/001-kind-classify/input.oui",
+          "prefix": 84,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/001-kind-classify/input.oui",
+          "prefix": 87,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/010-function-registered/input.oui",
+          "prefix": 45,
+          "fields": [
+            "unresolved"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/010-function-registered/input.oui",
+          "prefix": 48,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/010-function-registered/input.oui",
+          "prefix": 51,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/010-function-registered/input.oui",
+          "prefix": 54,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/011-function-null-required-arg/input.oui",
+          "prefix": 45,
+          "fields": [
+            "unresolved"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/011-function-null-required-arg/input.oui",
+          "prefix": 102,
+          "fields": [
+            "unresolved"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/011-function-null-required-arg/input.oui",
+          "prefix": 114,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/011-function-null-required-arg/input.oui",
+          "prefix": 117,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/011-function-null-required-arg/input.oui",
+          "prefix": 120,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/011-function-null-required-arg/input.oui",
+          "prefix": 123,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/011-function-null-required-arg/input.oui",
+          "prefix": 126,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/011-function-null-required-arg/input.oui",
+          "prefix": 129,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/012-kind-query-dollar-name/input.oui",
+          "prefix": 78,
+          "fields": [
+            "unresolved"
+          ]
+        },
+        {
+          "file": "demo/showcase/1_hangar_director.oui",
+          "prefix": 498,
+          "fields": [
+            "errors"
+          ]
+        },
+        {
+          "file": "demo/showcase/1_hangar_director.oui",
+          "prefix": 546,
+          "fields": [
+            "unresolved"
+          ]
+        },
+        {
+          "file": "demo/showcase/1_hangar_director.oui",
+          "prefix": 594,
+          "fields": [
+            "errors"
+          ]
+        },
+        {
+          "file": "demo/showcase/1_hangar_director.oui",
+          "prefix": 786,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "demo/showcase/1_hangar_director.oui",
+          "prefix": 789,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "demo/showcase/1_hangar_director.oui",
+          "prefix": 792,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "demo/showcase/1_hangar_director.oui",
+          "prefix": 795,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "demo/showcase/1_hangar_director.oui",
+          "prefix": 798,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "demo/showcase/1_hangar_director.oui",
+          "prefix": 930,
+          "fields": [
+            "errors"
+          ]
+        },
+        {
+          "file": "demo/showcase/1_hangar_director.oui",
+          "prefix": 1206,
+          "fields": [
+            "errors"
+          ]
+        },
+        {
+          "file": "demo/showcase/1_hangar_director.oui",
+          "prefix": 1242,
+          "fields": [
+            "unresolved"
+          ]
+        },
+        {
+          "file": "demo/showcase/1_hangar_director.oui",
+          "prefix": 1248,
+          "fields": [
+            "unresolved"
+          ]
+        },
+        {
+          "file": "demo/showcase/2_rpg_merchant.oui",
+          "prefix": 339,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "demo/showcase/2_rpg_merchant.oui",
+          "prefix": 342,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "demo/showcase/2_rpg_merchant.oui",
+          "prefix": 372,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "demo/showcase/2_rpg_merchant.oui",
+          "prefix": 375,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "demo/showcase/2_rpg_merchant.oui",
+          "prefix": 378,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "demo/showcase/2_rpg_merchant.oui",
+          "prefix": 1476,
+          "fields": [
+            "unresolved"
+          ]
+        },
+        {
+          "file": "demo/showcase/2_rpg_merchant.oui",
+          "prefix": 1548,
+          "fields": [
+            "unresolved"
+          ]
+        },
+        {
+          "file": "demo/showcase/4_ai_prompt.oui",
+          "prefix": 492,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "demo/showcase/4_ai_prompt.oui",
+          "prefix": 495,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "demo/showcase/4_ai_prompt.oui",
+          "prefix": 498,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "demo/showcase/4_ai_prompt.oui",
+          "prefix": 501,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "demo/showcase/4_ai_prompt.oui",
+          "prefix": 504,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "demo/showcase/4_ai_prompt.oui",
+          "prefix": 549,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "demo/showcase/4_ai_prompt.oui",
+          "prefix": 552,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "demo/showcase/4_ai_prompt.oui",
+          "prefix": 639,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "demo/showcase/4_ai_prompt.oui",
+          "prefix": 642,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "demo/showcase/4_ai_prompt.oui",
+          "prefix": 1017,
+          "fields": [
+            "unresolved"
+          ]
+        }
+      ]
+    },
+    {
+      "width": 4,
+      "total": 2577,
+      "finals": 24,
+      "raw": 90,
+      "artifacts": [
+        {
+          "file": "tests/fixtures/1.0/streaming/001-worked-example/chunks.json",
+          "prefix": 8
+        },
+        {
+          "file": "tests/fixtures/1.0/streaming/001-worked-example/chunks.json",
+          "prefix": 12
+        },
+        {
+          "file": "tests/fixtures/1.0/streaming/003-multiline-ternary-across-chunks/chunks.json",
+          "prefix": 16
+        },
+        {
+          "file": "tests/fixtures/1.0/streaming/003-multiline-ternary-across-chunks/chunks.json",
+          "prefix": 20
+        },
+        {
+          "file": "tests/fixtures/1.0/streaming/005-fence-arrives-late/chunks.json",
+          "prefix": 32
+        },
+        {
+          "file": "tests/fixtures/1.0/streaming/005-fence-arrives-late/chunks.json",
+          "prefix": 36
+        },
+        {
+          "file": "tests/fixtures/1.0/streaming/006-truncated-string-escape/chunks.json",
+          "prefix": 8
+        },
+        {
+          "file": "tests/fixtures/1.0/streaming/006-truncated-string-escape/chunks.json",
+          "prefix": 12
+        },
+        {
+          "file": "tests/fixtures/1.0/grammar/003-fence-multiple-joined/input.oui",
+          "prefix": 32
+        },
+        {
+          "file": "tests/fixtures/1.0/grammar/004-comment-strip/input.oui",
+          "prefix": 8
+        },
+        {
+          "file": "tests/fixtures/1.0/grammar/004-comment-strip/input.oui",
+          "prefix": 12
+        },
+        {
+          "file": "tests/fixtures/1.0/grammar/005-lex-escapes/input.oui",
+          "prefix": 8
+        },
+        {
+          "file": "tests/fixtures/1.0/grammar/005-lex-escapes/input.oui",
+          "prefix": 12
+        },
+        {
+          "file": "tests/fixtures/1.0/grammar/006-lex-minus-and-skip/input.oui",
+          "prefix": 8
+        },
+        {
+          "file": "tests/fixtures/1.0/grammar/006-lex-minus-and-skip/input.oui",
+          "prefix": 12
+        },
+        {
+          "file": "tests/fixtures/1.0/grammar/008-expr-precedence-and-keys/input.oui",
+          "prefix": 8
+        },
+        {
+          "file": "tests/fixtures/1.0/grammar/008-expr-precedence-and-keys/input.oui",
+          "prefix": 12
+        },
+        {
+          "file": "tests/fixtures/1.0/grammar/009-member-digits-field/input.oui",
+          "prefix": 8
+        },
+        {
+          "file": "tests/fixtures/1.0/grammar/009-member-digits-field/input.oui",
+          "prefix": 12
+        },
+        {
+          "file": "tests/fixtures/1.0/grammar/010-roundtrip-tree/input.oui",
+          "prefix": 8
+        },
+        {
+          "file": "tests/fixtures/1.0/grammar/010-roundtrip-tree/input.oui",
+          "prefix": 12
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/001-kind-classify/input.oui",
+          "prefix": 8
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/001-kind-classify/input.oui",
+          "prefix": 12
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/003-ref-cycle/input.oui",
+          "prefix": 8
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/003-ref-cycle/input.oui",
+          "prefix": 12
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/004-duplicate-later-wins/input.oui",
+          "prefix": 8
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/004-duplicate-later-wins/input.oui",
+          "prefix": 12
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/005-op-coerce-values/input.oui",
+          "prefix": 8
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/005-op-coerce-values/input.oui",
+          "prefix": 12
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/006-member-pluck-and-null/input.oui",
+          "prefix": 8
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/006-member-pluck-and-null/input.oui",
+          "prefix": 12
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/008-builtin-sort-locale/input.oui",
+          "prefix": 8
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/008-builtin-sort-locale/input.oui",
+          "prefix": 12
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/010-function-registered/input.oui",
+          "prefix": 8
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/010-function-registered/input.oui",
+          "prefix": 12
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/011-function-null-required-arg/input.oui",
+          "prefix": 8
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/011-function-null-required-arg/input.oui",
+          "prefix": 12
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/012-kind-query-dollar-name/input.oui",
+          "prefix": 56
+        },
+        {
+          "file": "demo/showcase/1_hangar_director.oui",
+          "prefix": 164
+        },
+        {
+          "file": "demo/showcase/2_rpg_merchant.oui",
+          "prefix": 184
+        },
+        {
+          "file": "demo/showcase/2_rpg_merchant.oui",
+          "prefix": 188
+        },
+        {
+          "file": "demo/showcase/3_charts_kitchensink.oui",
+          "prefix": 180
+        },
+        {
+          "file": "demo/showcase/3_charts_kitchensink.oui",
+          "prefix": 184
+        },
+        {
+          "file": "demo/showcase/4_ai_prompt.oui",
+          "prefix": 180
+        },
+        {
+          "file": "demo/showcase/4_ai_prompt.oui",
+          "prefix": 184
+        }
+      ],
+      "differences": [
+        {
+          "file": "tests/fixtures/1.0/streaming/003-multiline-ternary-across-chunks/chunks.json",
+          "prefix": 40,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/streaming/003-multiline-ternary-across-chunks/chunks.json",
+          "prefix": 44,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/streaming/003-multiline-ternary-across-chunks/chunks.json",
+          "prefix": 48,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/streaming/003-multiline-ternary-across-chunks/chunks.json",
+          "prefix": 52,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/streaming/003-multiline-ternary-across-chunks/chunks.json",
+          "prefix": 56,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/streaming/005-fence-arrives-late/chunks.json",
+          "prefix": 16,
+          "fields": [
+            "incomplete"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/streaming/005-fence-arrives-late/chunks.json",
+          "prefix": 20,
+          "fields": [
+            "incomplete"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/grammar/003-fence-multiple-joined/input.oui",
+          "prefix": 16,
+          "fields": [
+            "incomplete"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/grammar/003-fence-multiple-joined/input.oui",
+          "prefix": 20,
+          "fields": [
+            "incomplete"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/001-kind-classify/input.oui",
+          "prefix": 84,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/001-kind-classify/input.oui",
+          "prefix": 88,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/001-kind-classify/input.oui",
+          "prefix": 164,
+          "fields": [
+            "unresolved"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/008-builtin-sort-locale/input.oui",
+          "prefix": 148,
+          "fields": [
+            "unresolved"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/010-function-registered/input.oui",
+          "prefix": 48,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/010-function-registered/input.oui",
+          "prefix": 52,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/010-function-registered/input.oui",
+          "prefix": 56,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/011-function-null-required-arg/input.oui",
+          "prefix": 76,
+          "fields": [
+            "unresolved"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/011-function-null-required-arg/input.oui",
+          "prefix": 104,
+          "fields": [
+            "errors"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/011-function-null-required-arg/input.oui",
+          "prefix": 116,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/011-function-null-required-arg/input.oui",
+          "prefix": 120,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/011-function-null-required-arg/input.oui",
+          "prefix": 124,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/011-function-null-required-arg/input.oui",
+          "prefix": 128,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "demo/showcase/1_hangar_director.oui",
+          "prefix": 536,
+          "fields": [
+            "unresolved"
+          ]
+        },
+        {
+          "file": "demo/showcase/1_hangar_director.oui",
+          "prefix": 788,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "demo/showcase/1_hangar_director.oui",
+          "prefix": 792,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "demo/showcase/1_hangar_director.oui",
+          "prefix": 796,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "demo/showcase/1_hangar_director.oui",
+          "prefix": 872,
+          "fields": [
+            "errors"
+          ]
+        },
+        {
+          "file": "demo/showcase/1_hangar_director.oui",
+          "prefix": 920,
+          "fields": [
+            "unresolved"
+          ]
+        },
+        {
+          "file": "demo/showcase/1_hangar_director.oui",
+          "prefix": 976,
+          "fields": [
+            "unresolved"
+          ]
+        },
+        {
+          "file": "demo/showcase/1_hangar_director.oui",
+          "prefix": 1248,
+          "fields": [
+            "unresolved"
+          ]
+        },
+        {
+          "file": "demo/showcase/2_rpg_merchant.oui",
+          "prefix": 340,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "demo/showcase/2_rpg_merchant.oui",
+          "prefix": 344,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "demo/showcase/2_rpg_merchant.oui",
+          "prefix": 372,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "demo/showcase/2_rpg_merchant.oui",
+          "prefix": 376,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "demo/showcase/2_rpg_merchant.oui",
+          "prefix": 1408,
+          "fields": [
+            "unresolved"
+          ]
+        },
+        {
+          "file": "demo/showcase/2_rpg_merchant.oui",
+          "prefix": 1476,
+          "fields": [
+            "unresolved"
+          ]
+        },
+        {
+          "file": "demo/showcase/2_rpg_merchant.oui",
+          "prefix": 1548,
+          "fields": [
+            "unresolved"
+          ]
+        },
+        {
+          "file": "demo/showcase/4_ai_prompt.oui",
+          "prefix": 492,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "demo/showcase/4_ai_prompt.oui",
+          "prefix": 496,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "demo/showcase/4_ai_prompt.oui",
+          "prefix": 500,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "demo/showcase/4_ai_prompt.oui",
+          "prefix": 504,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "demo/showcase/4_ai_prompt.oui",
+          "prefix": 548,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "demo/showcase/4_ai_prompt.oui",
+          "prefix": 552,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "demo/showcase/4_ai_prompt.oui",
+          "prefix": 640,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "demo/showcase/4_ai_prompt.oui",
+          "prefix": 644,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        }
+      ]
+    },
+    {
+      "width": 2,
+      "total": 5143,
+      "finals": 24,
+      "raw": 168,
+      "artifacts": [
+        {
+          "file": "tests/fixtures/1.0/streaming/001-worked-example/chunks.json",
+          "prefix": 8
+        },
+        {
+          "file": "tests/fixtures/1.0/streaming/001-worked-example/chunks.json",
+          "prefix": 10
+        },
+        {
+          "file": "tests/fixtures/1.0/streaming/001-worked-example/chunks.json",
+          "prefix": 12
+        },
+        {
+          "file": "tests/fixtures/1.0/streaming/003-multiline-ternary-across-chunks/chunks.json",
+          "prefix": 16
+        },
+        {
+          "file": "tests/fixtures/1.0/streaming/003-multiline-ternary-across-chunks/chunks.json",
+          "prefix": 18
+        },
+        {
+          "file": "tests/fixtures/1.0/streaming/003-multiline-ternary-across-chunks/chunks.json",
+          "prefix": 20
+        },
+        {
+          "file": "tests/fixtures/1.0/streaming/005-fence-arrives-late/chunks.json",
+          "prefix": 32
+        },
+        {
+          "file": "tests/fixtures/1.0/streaming/005-fence-arrives-late/chunks.json",
+          "prefix": 34
+        },
+        {
+          "file": "tests/fixtures/1.0/streaming/005-fence-arrives-late/chunks.json",
+          "prefix": 36
+        },
+        {
+          "file": "tests/fixtures/1.0/streaming/006-truncated-string-escape/chunks.json",
+          "prefix": 8
+        },
+        {
+          "file": "tests/fixtures/1.0/streaming/006-truncated-string-escape/chunks.json",
+          "prefix": 10
+        },
+        {
+          "file": "tests/fixtures/1.0/streaming/006-truncated-string-escape/chunks.json",
+          "prefix": 12
+        },
+        {
+          "file": "tests/fixtures/1.0/grammar/003-fence-multiple-joined/input.oui",
+          "prefix": 30
+        },
+        {
+          "file": "tests/fixtures/1.0/grammar/003-fence-multiple-joined/input.oui",
+          "prefix": 32
+        },
+        {
+          "file": "tests/fixtures/1.0/grammar/003-fence-multiple-joined/input.oui",
+          "prefix": 34
+        },
+        {
+          "file": "tests/fixtures/1.0/grammar/004-comment-strip/input.oui",
+          "prefix": 8
+        },
+        {
+          "file": "tests/fixtures/1.0/grammar/004-comment-strip/input.oui",
+          "prefix": 10
+        },
+        {
+          "file": "tests/fixtures/1.0/grammar/004-comment-strip/input.oui",
+          "prefix": 12
+        },
+        {
+          "file": "tests/fixtures/1.0/grammar/005-lex-escapes/input.oui",
+          "prefix": 8
+        },
+        {
+          "file": "tests/fixtures/1.0/grammar/005-lex-escapes/input.oui",
+          "prefix": 10
+        },
+        {
+          "file": "tests/fixtures/1.0/grammar/005-lex-escapes/input.oui",
+          "prefix": 12
+        },
+        {
+          "file": "tests/fixtures/1.0/grammar/006-lex-minus-and-skip/input.oui",
+          "prefix": 8
+        },
+        {
+          "file": "tests/fixtures/1.0/grammar/006-lex-minus-and-skip/input.oui",
+          "prefix": 10
+        },
+        {
+          "file": "tests/fixtures/1.0/grammar/006-lex-minus-and-skip/input.oui",
+          "prefix": 12
+        },
+        {
+          "file": "tests/fixtures/1.0/grammar/008-expr-precedence-and-keys/input.oui",
+          "prefix": 8
+        },
+        {
+          "file": "tests/fixtures/1.0/grammar/008-expr-precedence-and-keys/input.oui",
+          "prefix": 10
+        },
+        {
+          "file": "tests/fixtures/1.0/grammar/008-expr-precedence-and-keys/input.oui",
+          "prefix": 12
+        },
+        {
+          "file": "tests/fixtures/1.0/grammar/009-member-digits-field/input.oui",
+          "prefix": 8
+        },
+        {
+          "file": "tests/fixtures/1.0/grammar/009-member-digits-field/input.oui",
+          "prefix": 10
+        },
+        {
+          "file": "tests/fixtures/1.0/grammar/009-member-digits-field/input.oui",
+          "prefix": 12
+        },
+        {
+          "file": "tests/fixtures/1.0/grammar/010-roundtrip-tree/input.oui",
+          "prefix": 8
+        },
+        {
+          "file": "tests/fixtures/1.0/grammar/010-roundtrip-tree/input.oui",
+          "prefix": 10
+        },
+        {
+          "file": "tests/fixtures/1.0/grammar/010-roundtrip-tree/input.oui",
+          "prefix": 12
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/001-kind-classify/input.oui",
+          "prefix": 8
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/001-kind-classify/input.oui",
+          "prefix": 10
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/001-kind-classify/input.oui",
+          "prefix": 12
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/003-ref-cycle/input.oui",
+          "prefix": 8
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/003-ref-cycle/input.oui",
+          "prefix": 10
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/003-ref-cycle/input.oui",
+          "prefix": 12
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/004-duplicate-later-wins/input.oui",
+          "prefix": 8
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/004-duplicate-later-wins/input.oui",
+          "prefix": 10
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/004-duplicate-later-wins/input.oui",
+          "prefix": 12
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/005-op-coerce-values/input.oui",
+          "prefix": 8
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/005-op-coerce-values/input.oui",
+          "prefix": 10
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/005-op-coerce-values/input.oui",
+          "prefix": 12
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/006-member-pluck-and-null/input.oui",
+          "prefix": 8
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/006-member-pluck-and-null/input.oui",
+          "prefix": 10
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/006-member-pluck-and-null/input.oui",
+          "prefix": 12
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/008-builtin-sort-locale/input.oui",
+          "prefix": 8
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/008-builtin-sort-locale/input.oui",
+          "prefix": 10
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/008-builtin-sort-locale/input.oui",
+          "prefix": 12
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/010-function-registered/input.oui",
+          "prefix": 8
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/010-function-registered/input.oui",
+          "prefix": 10
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/010-function-registered/input.oui",
+          "prefix": 12
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/011-function-null-required-arg/input.oui",
+          "prefix": 8
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/011-function-null-required-arg/input.oui",
+          "prefix": 10
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/011-function-null-required-arg/input.oui",
+          "prefix": 12
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/012-kind-query-dollar-name/input.oui",
+          "prefix": 54
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/012-kind-query-dollar-name/input.oui",
+          "prefix": 56
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/012-kind-query-dollar-name/input.oui",
+          "prefix": 58
+        },
+        {
+          "file": "demo/showcase/1_hangar_director.oui",
+          "prefix": 162
+        },
+        {
+          "file": "demo/showcase/1_hangar_director.oui",
+          "prefix": 164
+        },
+        {
+          "file": "demo/showcase/1_hangar_director.oui",
+          "prefix": 166
+        },
+        {
+          "file": "demo/showcase/2_rpg_merchant.oui",
+          "prefix": 184
+        },
+        {
+          "file": "demo/showcase/2_rpg_merchant.oui",
+          "prefix": 186
+        },
+        {
+          "file": "demo/showcase/2_rpg_merchant.oui",
+          "prefix": 188
+        },
+        {
+          "file": "demo/showcase/3_charts_kitchensink.oui",
+          "prefix": 180
+        },
+        {
+          "file": "demo/showcase/3_charts_kitchensink.oui",
+          "prefix": 182
+        },
+        {
+          "file": "demo/showcase/3_charts_kitchensink.oui",
+          "prefix": 184
+        },
+        {
+          "file": "demo/showcase/4_ai_prompt.oui",
+          "prefix": 180
+        },
+        {
+          "file": "demo/showcase/4_ai_prompt.oui",
+          "prefix": 182
+        },
+        {
+          "file": "demo/showcase/4_ai_prompt.oui",
+          "prefix": 184
+        }
+      ],
+      "differences": [
+        {
+          "file": "tests/fixtures/1.0/streaming/001-worked-example/chunks.json",
+          "prefix": 122,
+          "fields": [
+            "unresolved"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/streaming/001-worked-example/chunks.json",
+          "prefix": 130,
+          "fields": [
+            "unresolved"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/streaming/003-multiline-ternary-across-chunks/chunks.json",
+          "prefix": 38,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/streaming/003-multiline-ternary-across-chunks/chunks.json",
+          "prefix": 40,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/streaming/003-multiline-ternary-across-chunks/chunks.json",
+          "prefix": 42,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/streaming/003-multiline-ternary-across-chunks/chunks.json",
+          "prefix": 44,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/streaming/003-multiline-ternary-across-chunks/chunks.json",
+          "prefix": 46,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/streaming/003-multiline-ternary-across-chunks/chunks.json",
+          "prefix": 48,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/streaming/003-multiline-ternary-across-chunks/chunks.json",
+          "prefix": 50,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/streaming/003-multiline-ternary-across-chunks/chunks.json",
+          "prefix": 52,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/streaming/003-multiline-ternary-across-chunks/chunks.json",
+          "prefix": 54,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/streaming/003-multiline-ternary-across-chunks/chunks.json",
+          "prefix": 56,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/streaming/005-fence-arrives-late/chunks.json",
+          "prefix": 16,
+          "fields": [
+            "incomplete"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/streaming/005-fence-arrives-late/chunks.json",
+          "prefix": 18,
+          "fields": [
+            "incomplete"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/streaming/005-fence-arrives-late/chunks.json",
+          "prefix": 20,
+          "fields": [
+            "incomplete"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/streaming/005-fence-arrives-late/chunks.json",
+          "prefix": 22,
+          "fields": [
+            "incomplete"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/grammar/003-fence-multiple-joined/input.oui",
+          "prefix": 16,
+          "fields": [
+            "incomplete"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/grammar/003-fence-multiple-joined/input.oui",
+          "prefix": 18,
+          "fields": [
+            "incomplete"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/grammar/003-fence-multiple-joined/input.oui",
+          "prefix": 20,
+          "fields": [
+            "incomplete"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/grammar/003-fence-multiple-joined/input.oui",
+          "prefix": 22,
+          "fields": [
+            "incomplete"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/001-kind-classify/input.oui",
+          "prefix": 82,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/001-kind-classify/input.oui",
+          "prefix": 84,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/001-kind-classify/input.oui",
+          "prefix": 86,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/001-kind-classify/input.oui",
+          "prefix": 88,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/001-kind-classify/input.oui",
+          "prefix": 164,
+          "fields": [
+            "unresolved"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/008-builtin-sort-locale/input.oui",
+          "prefix": 110,
+          "fields": [
+            "unresolved"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/008-builtin-sort-locale/input.oui",
+          "prefix": 148,
+          "fields": [
+            "unresolved"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/010-function-registered/input.oui",
+          "prefix": 26,
+          "fields": [
+            "errors"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/010-function-registered/input.oui",
+          "prefix": 46,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/010-function-registered/input.oui",
+          "prefix": 48,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/010-function-registered/input.oui",
+          "prefix": 50,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/010-function-registered/input.oui",
+          "prefix": 52,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/010-function-registered/input.oui",
+          "prefix": 54,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/010-function-registered/input.oui",
+          "prefix": 56,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/011-function-null-required-arg/input.oui",
+          "prefix": 46,
+          "fields": [
+            "errors"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/011-function-null-required-arg/input.oui",
+          "prefix": 76,
+          "fields": [
+            "unresolved"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/011-function-null-required-arg/input.oui",
+          "prefix": 102,
+          "fields": [
+            "unresolved"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/011-function-null-required-arg/input.oui",
+          "prefix": 104,
+          "fields": [
+            "errors"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/011-function-null-required-arg/input.oui",
+          "prefix": 114,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/011-function-null-required-arg/input.oui",
+          "prefix": 116,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/011-function-null-required-arg/input.oui",
+          "prefix": 118,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/011-function-null-required-arg/input.oui",
+          "prefix": 120,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/011-function-null-required-arg/input.oui",
+          "prefix": 122,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/011-function-null-required-arg/input.oui",
+          "prefix": 124,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/011-function-null-required-arg/input.oui",
+          "prefix": 126,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/011-function-null-required-arg/input.oui",
+          "prefix": 128,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/011-function-null-required-arg/input.oui",
+          "prefix": 130,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/012-kind-query-dollar-name/input.oui",
+          "prefix": 78,
+          "fields": [
+            "unresolved"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/012-kind-query-dollar-name/input.oui",
+          "prefix": 86,
+          "fields": [
+            "errors"
+          ]
+        },
+        {
+          "file": "demo/showcase/1_hangar_director.oui",
+          "prefix": 498,
+          "fields": [
+            "errors"
+          ]
+        },
+        {
+          "file": "demo/showcase/1_hangar_director.oui",
+          "prefix": 536,
+          "fields": [
+            "unresolved"
+          ]
+        },
+        {
+          "file": "demo/showcase/1_hangar_director.oui",
+          "prefix": 546,
+          "fields": [
+            "unresolved"
+          ]
+        },
+        {
+          "file": "demo/showcase/1_hangar_director.oui",
+          "prefix": 594,
+          "fields": [
+            "errors"
+          ]
+        },
+        {
+          "file": "demo/showcase/1_hangar_director.oui",
+          "prefix": 786,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "demo/showcase/1_hangar_director.oui",
+          "prefix": 788,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "demo/showcase/1_hangar_director.oui",
+          "prefix": 790,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "demo/showcase/1_hangar_director.oui",
+          "prefix": 792,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "demo/showcase/1_hangar_director.oui",
+          "prefix": 794,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "demo/showcase/1_hangar_director.oui",
+          "prefix": 796,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "demo/showcase/1_hangar_director.oui",
+          "prefix": 798,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "demo/showcase/1_hangar_director.oui",
+          "prefix": 862,
+          "fields": [
+            "unresolved"
+          ]
+        },
+        {
+          "file": "demo/showcase/1_hangar_director.oui",
+          "prefix": 872,
+          "fields": [
+            "errors"
+          ]
+        },
+        {
+          "file": "demo/showcase/1_hangar_director.oui",
+          "prefix": 920,
+          "fields": [
+            "unresolved"
+          ]
+        },
+        {
+          "file": "demo/showcase/1_hangar_director.oui",
+          "prefix": 930,
+          "fields": [
+            "errors"
+          ]
+        },
+        {
+          "file": "demo/showcase/1_hangar_director.oui",
+          "prefix": 976,
+          "fields": [
+            "unresolved"
+          ]
+        },
+        {
+          "file": "demo/showcase/1_hangar_director.oui",
+          "prefix": 986,
+          "fields": [
+            "errors"
+          ]
+        },
+        {
+          "file": "demo/showcase/1_hangar_director.oui",
+          "prefix": 1154,
+          "fields": [
+            "errors"
+          ]
+        },
+        {
+          "file": "demo/showcase/1_hangar_director.oui",
+          "prefix": 1206,
+          "fields": [
+            "errors"
+          ]
+        },
+        {
+          "file": "demo/showcase/1_hangar_director.oui",
+          "prefix": 1242,
+          "fields": [
+            "unresolved"
+          ]
+        },
+        {
+          "file": "demo/showcase/1_hangar_director.oui",
+          "prefix": 1248,
+          "fields": [
+            "unresolved"
+          ]
+        },
+        {
+          "file": "demo/showcase/2_rpg_merchant.oui",
+          "prefix": 340,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "demo/showcase/2_rpg_merchant.oui",
+          "prefix": 342,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "demo/showcase/2_rpg_merchant.oui",
+          "prefix": 344,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "demo/showcase/2_rpg_merchant.oui",
+          "prefix": 372,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "demo/showcase/2_rpg_merchant.oui",
+          "prefix": 374,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "demo/showcase/2_rpg_merchant.oui",
+          "prefix": 376,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "demo/showcase/2_rpg_merchant.oui",
+          "prefix": 378,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "demo/showcase/2_rpg_merchant.oui",
+          "prefix": 1408,
+          "fields": [
+            "unresolved"
+          ]
+        },
+        {
+          "file": "demo/showcase/2_rpg_merchant.oui",
+          "prefix": 1476,
+          "fields": [
+            "unresolved"
+          ]
+        },
+        {
+          "file": "demo/showcase/2_rpg_merchant.oui",
+          "prefix": 1548,
+          "fields": [
+            "unresolved"
+          ]
+        },
+        {
+          "file": "demo/showcase/4_ai_prompt.oui",
+          "prefix": 492,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "demo/showcase/4_ai_prompt.oui",
+          "prefix": 494,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "demo/showcase/4_ai_prompt.oui",
+          "prefix": 496,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "demo/showcase/4_ai_prompt.oui",
+          "prefix": 498,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "demo/showcase/4_ai_prompt.oui",
+          "prefix": 500,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "demo/showcase/4_ai_prompt.oui",
+          "prefix": 502,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "demo/showcase/4_ai_prompt.oui",
+          "prefix": 504,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "demo/showcase/4_ai_prompt.oui",
+          "prefix": 506,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "demo/showcase/4_ai_prompt.oui",
+          "prefix": 548,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "demo/showcase/4_ai_prompt.oui",
+          "prefix": 550,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "demo/showcase/4_ai_prompt.oui",
+          "prefix": 552,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "demo/showcase/4_ai_prompt.oui",
+          "prefix": 554,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "demo/showcase/4_ai_prompt.oui",
+          "prefix": 638,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "demo/showcase/4_ai_prompt.oui",
+          "prefix": 640,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "demo/showcase/4_ai_prompt.oui",
+          "prefix": 642,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "demo/showcase/4_ai_prompt.oui",
+          "prefix": 644,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        }
+      ]
+    },
+    {
+      "width": 1,
+      "total": 10274,
+      "finals": 24,
+      "raw": 332,
+      "artifacts": [
+        {
+          "file": "tests/fixtures/1.0/streaming/001-worked-example/chunks.json",
+          "prefix": 8
+        },
+        {
+          "file": "tests/fixtures/1.0/streaming/001-worked-example/chunks.json",
+          "prefix": 9
+        },
+        {
+          "file": "tests/fixtures/1.0/streaming/001-worked-example/chunks.json",
+          "prefix": 10
+        },
+        {
+          "file": "tests/fixtures/1.0/streaming/001-worked-example/chunks.json",
+          "prefix": 11
+        },
+        {
+          "file": "tests/fixtures/1.0/streaming/001-worked-example/chunks.json",
+          "prefix": 12
+        },
+        {
+          "file": "tests/fixtures/1.0/streaming/001-worked-example/chunks.json",
+          "prefix": 13
+        },
+        {
+          "file": "tests/fixtures/1.0/streaming/003-multiline-ternary-across-chunks/chunks.json",
+          "prefix": 15
+        },
+        {
+          "file": "tests/fixtures/1.0/streaming/003-multiline-ternary-across-chunks/chunks.json",
+          "prefix": 16
+        },
+        {
+          "file": "tests/fixtures/1.0/streaming/003-multiline-ternary-across-chunks/chunks.json",
+          "prefix": 17
+        },
+        {
+          "file": "tests/fixtures/1.0/streaming/003-multiline-ternary-across-chunks/chunks.json",
+          "prefix": 18
+        },
+        {
+          "file": "tests/fixtures/1.0/streaming/003-multiline-ternary-across-chunks/chunks.json",
+          "prefix": 19
+        },
+        {
+          "file": "tests/fixtures/1.0/streaming/003-multiline-ternary-across-chunks/chunks.json",
+          "prefix": 20
+        },
+        {
+          "file": "tests/fixtures/1.0/streaming/005-fence-arrives-late/chunks.json",
+          "prefix": 31
+        },
+        {
+          "file": "tests/fixtures/1.0/streaming/005-fence-arrives-late/chunks.json",
+          "prefix": 32
+        },
+        {
+          "file": "tests/fixtures/1.0/streaming/005-fence-arrives-late/chunks.json",
+          "prefix": 33
+        },
+        {
+          "file": "tests/fixtures/1.0/streaming/005-fence-arrives-late/chunks.json",
+          "prefix": 34
+        },
+        {
+          "file": "tests/fixtures/1.0/streaming/005-fence-arrives-late/chunks.json",
+          "prefix": 35
+        },
+        {
+          "file": "tests/fixtures/1.0/streaming/005-fence-arrives-late/chunks.json",
+          "prefix": 36
+        },
+        {
+          "file": "tests/fixtures/1.0/streaming/006-truncated-string-escape/chunks.json",
+          "prefix": 8
+        },
+        {
+          "file": "tests/fixtures/1.0/streaming/006-truncated-string-escape/chunks.json",
+          "prefix": 9
+        },
+        {
+          "file": "tests/fixtures/1.0/streaming/006-truncated-string-escape/chunks.json",
+          "prefix": 10
+        },
+        {
+          "file": "tests/fixtures/1.0/streaming/006-truncated-string-escape/chunks.json",
+          "prefix": 11
+        },
+        {
+          "file": "tests/fixtures/1.0/streaming/006-truncated-string-escape/chunks.json",
+          "prefix": 12
+        },
+        {
+          "file": "tests/fixtures/1.0/streaming/006-truncated-string-escape/chunks.json",
+          "prefix": 13
+        },
+        {
+          "file": "tests/fixtures/1.0/grammar/003-fence-multiple-joined/input.oui",
+          "prefix": 30
+        },
+        {
+          "file": "tests/fixtures/1.0/grammar/003-fence-multiple-joined/input.oui",
+          "prefix": 31
+        },
+        {
+          "file": "tests/fixtures/1.0/grammar/003-fence-multiple-joined/input.oui",
+          "prefix": 32
+        },
+        {
+          "file": "tests/fixtures/1.0/grammar/003-fence-multiple-joined/input.oui",
+          "prefix": 33
+        },
+        {
+          "file": "tests/fixtures/1.0/grammar/003-fence-multiple-joined/input.oui",
+          "prefix": 34
+        },
+        {
+          "file": "tests/fixtures/1.0/grammar/003-fence-multiple-joined/input.oui",
+          "prefix": 35
+        },
+        {
+          "file": "tests/fixtures/1.0/grammar/004-comment-strip/input.oui",
+          "prefix": 8
+        },
+        {
+          "file": "tests/fixtures/1.0/grammar/004-comment-strip/input.oui",
+          "prefix": 9
+        },
+        {
+          "file": "tests/fixtures/1.0/grammar/004-comment-strip/input.oui",
+          "prefix": 10
+        },
+        {
+          "file": "tests/fixtures/1.0/grammar/004-comment-strip/input.oui",
+          "prefix": 11
+        },
+        {
+          "file": "tests/fixtures/1.0/grammar/004-comment-strip/input.oui",
+          "prefix": 12
+        },
+        {
+          "file": "tests/fixtures/1.0/grammar/004-comment-strip/input.oui",
+          "prefix": 13
+        },
+        {
+          "file": "tests/fixtures/1.0/grammar/004-comment-strip/input.oui",
+          "prefix": 25
+        },
+        {
+          "file": "tests/fixtures/1.0/grammar/005-lex-escapes/input.oui",
+          "prefix": 8
+        },
+        {
+          "file": "tests/fixtures/1.0/grammar/005-lex-escapes/input.oui",
+          "prefix": 9
+        },
+        {
+          "file": "tests/fixtures/1.0/grammar/005-lex-escapes/input.oui",
+          "prefix": 10
+        },
+        {
+          "file": "tests/fixtures/1.0/grammar/005-lex-escapes/input.oui",
+          "prefix": 11
+        },
+        {
+          "file": "tests/fixtures/1.0/grammar/005-lex-escapes/input.oui",
+          "prefix": 12
+        },
+        {
+          "file": "tests/fixtures/1.0/grammar/005-lex-escapes/input.oui",
+          "prefix": 13
+        },
+        {
+          "file": "tests/fixtures/1.0/grammar/006-lex-minus-and-skip/input.oui",
+          "prefix": 8
+        },
+        {
+          "file": "tests/fixtures/1.0/grammar/006-lex-minus-and-skip/input.oui",
+          "prefix": 9
+        },
+        {
+          "file": "tests/fixtures/1.0/grammar/006-lex-minus-and-skip/input.oui",
+          "prefix": 10
+        },
+        {
+          "file": "tests/fixtures/1.0/grammar/006-lex-minus-and-skip/input.oui",
+          "prefix": 11
+        },
+        {
+          "file": "tests/fixtures/1.0/grammar/006-lex-minus-and-skip/input.oui",
+          "prefix": 12
+        },
+        {
+          "file": "tests/fixtures/1.0/grammar/006-lex-minus-and-skip/input.oui",
+          "prefix": 13
+        },
+        {
+          "file": "tests/fixtures/1.0/grammar/008-expr-precedence-and-keys/input.oui",
+          "prefix": 8
+        },
+        {
+          "file": "tests/fixtures/1.0/grammar/008-expr-precedence-and-keys/input.oui",
+          "prefix": 9
+        },
+        {
+          "file": "tests/fixtures/1.0/grammar/008-expr-precedence-and-keys/input.oui",
+          "prefix": 10
+        },
+        {
+          "file": "tests/fixtures/1.0/grammar/008-expr-precedence-and-keys/input.oui",
+          "prefix": 11
+        },
+        {
+          "file": "tests/fixtures/1.0/grammar/008-expr-precedence-and-keys/input.oui",
+          "prefix": 12
+        },
+        {
+          "file": "tests/fixtures/1.0/grammar/008-expr-precedence-and-keys/input.oui",
+          "prefix": 13
+        },
+        {
+          "file": "tests/fixtures/1.0/grammar/009-member-digits-field/input.oui",
+          "prefix": 8
+        },
+        {
+          "file": "tests/fixtures/1.0/grammar/009-member-digits-field/input.oui",
+          "prefix": 9
+        },
+        {
+          "file": "tests/fixtures/1.0/grammar/009-member-digits-field/input.oui",
+          "prefix": 10
+        },
+        {
+          "file": "tests/fixtures/1.0/grammar/009-member-digits-field/input.oui",
+          "prefix": 11
+        },
+        {
+          "file": "tests/fixtures/1.0/grammar/009-member-digits-field/input.oui",
+          "prefix": 12
+        },
+        {
+          "file": "tests/fixtures/1.0/grammar/009-member-digits-field/input.oui",
+          "prefix": 13
+        },
+        {
+          "file": "tests/fixtures/1.0/grammar/010-roundtrip-tree/input.oui",
+          "prefix": 8
+        },
+        {
+          "file": "tests/fixtures/1.0/grammar/010-roundtrip-tree/input.oui",
+          "prefix": 9
+        },
+        {
+          "file": "tests/fixtures/1.0/grammar/010-roundtrip-tree/input.oui",
+          "prefix": 10
+        },
+        {
+          "file": "tests/fixtures/1.0/grammar/010-roundtrip-tree/input.oui",
+          "prefix": 11
+        },
+        {
+          "file": "tests/fixtures/1.0/grammar/010-roundtrip-tree/input.oui",
+          "prefix": 12
+        },
+        {
+          "file": "tests/fixtures/1.0/grammar/010-roundtrip-tree/input.oui",
+          "prefix": 13
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/001-kind-classify/input.oui",
+          "prefix": 8
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/001-kind-classify/input.oui",
+          "prefix": 9
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/001-kind-classify/input.oui",
+          "prefix": 10
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/001-kind-classify/input.oui",
+          "prefix": 11
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/001-kind-classify/input.oui",
+          "prefix": 12
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/001-kind-classify/input.oui",
+          "prefix": 13
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/003-ref-cycle/input.oui",
+          "prefix": 8
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/003-ref-cycle/input.oui",
+          "prefix": 9
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/003-ref-cycle/input.oui",
+          "prefix": 10
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/003-ref-cycle/input.oui",
+          "prefix": 11
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/003-ref-cycle/input.oui",
+          "prefix": 12
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/003-ref-cycle/input.oui",
+          "prefix": 13
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/004-duplicate-later-wins/input.oui",
+          "prefix": 8
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/004-duplicate-later-wins/input.oui",
+          "prefix": 9
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/004-duplicate-later-wins/input.oui",
+          "prefix": 10
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/004-duplicate-later-wins/input.oui",
+          "prefix": 11
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/004-duplicate-later-wins/input.oui",
+          "prefix": 12
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/004-duplicate-later-wins/input.oui",
+          "prefix": 13
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/005-op-coerce-values/input.oui",
+          "prefix": 8
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/005-op-coerce-values/input.oui",
+          "prefix": 9
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/005-op-coerce-values/input.oui",
+          "prefix": 10
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/005-op-coerce-values/input.oui",
+          "prefix": 11
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/005-op-coerce-values/input.oui",
+          "prefix": 12
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/005-op-coerce-values/input.oui",
+          "prefix": 13
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/006-member-pluck-and-null/input.oui",
+          "prefix": 8
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/006-member-pluck-and-null/input.oui",
+          "prefix": 9
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/006-member-pluck-and-null/input.oui",
+          "prefix": 10
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/006-member-pluck-and-null/input.oui",
+          "prefix": 11
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/006-member-pluck-and-null/input.oui",
+          "prefix": 12
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/006-member-pluck-and-null/input.oui",
+          "prefix": 13
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/008-builtin-sort-locale/input.oui",
+          "prefix": 8
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/008-builtin-sort-locale/input.oui",
+          "prefix": 9
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/008-builtin-sort-locale/input.oui",
+          "prefix": 10
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/008-builtin-sort-locale/input.oui",
+          "prefix": 11
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/008-builtin-sort-locale/input.oui",
+          "prefix": 12
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/008-builtin-sort-locale/input.oui",
+          "prefix": 13
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/010-function-registered/input.oui",
+          "prefix": 8
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/010-function-registered/input.oui",
+          "prefix": 9
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/010-function-registered/input.oui",
+          "prefix": 10
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/010-function-registered/input.oui",
+          "prefix": 11
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/010-function-registered/input.oui",
+          "prefix": 12
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/010-function-registered/input.oui",
+          "prefix": 13
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/011-function-null-required-arg/input.oui",
+          "prefix": 8
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/011-function-null-required-arg/input.oui",
+          "prefix": 9
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/011-function-null-required-arg/input.oui",
+          "prefix": 10
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/011-function-null-required-arg/input.oui",
+          "prefix": 11
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/011-function-null-required-arg/input.oui",
+          "prefix": 12
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/011-function-null-required-arg/input.oui",
+          "prefix": 13
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/012-kind-query-dollar-name/input.oui",
+          "prefix": 54
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/012-kind-query-dollar-name/input.oui",
+          "prefix": 55
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/012-kind-query-dollar-name/input.oui",
+          "prefix": 56
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/012-kind-query-dollar-name/input.oui",
+          "prefix": 57
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/012-kind-query-dollar-name/input.oui",
+          "prefix": 58
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/012-kind-query-dollar-name/input.oui",
+          "prefix": 59
+        },
+        {
+          "file": "demo/showcase/1_hangar_director.oui",
+          "prefix": 162
+        },
+        {
+          "file": "demo/showcase/1_hangar_director.oui",
+          "prefix": 163
+        },
+        {
+          "file": "demo/showcase/1_hangar_director.oui",
+          "prefix": 164
+        },
+        {
+          "file": "demo/showcase/1_hangar_director.oui",
+          "prefix": 165
+        },
+        {
+          "file": "demo/showcase/1_hangar_director.oui",
+          "prefix": 166
+        },
+        {
+          "file": "demo/showcase/1_hangar_director.oui",
+          "prefix": 167
+        },
+        {
+          "file": "demo/showcase/2_rpg_merchant.oui",
+          "prefix": 184
+        },
+        {
+          "file": "demo/showcase/2_rpg_merchant.oui",
+          "prefix": 185
+        },
+        {
+          "file": "demo/showcase/2_rpg_merchant.oui",
+          "prefix": 186
+        },
+        {
+          "file": "demo/showcase/2_rpg_merchant.oui",
+          "prefix": 187
+        },
+        {
+          "file": "demo/showcase/2_rpg_merchant.oui",
+          "prefix": 188
+        },
+        {
+          "file": "demo/showcase/2_rpg_merchant.oui",
+          "prefix": 189
+        },
+        {
+          "file": "demo/showcase/3_charts_kitchensink.oui",
+          "prefix": 180
+        },
+        {
+          "file": "demo/showcase/3_charts_kitchensink.oui",
+          "prefix": 181
+        },
+        {
+          "file": "demo/showcase/3_charts_kitchensink.oui",
+          "prefix": 182
+        },
+        {
+          "file": "demo/showcase/3_charts_kitchensink.oui",
+          "prefix": 183
+        },
+        {
+          "file": "demo/showcase/3_charts_kitchensink.oui",
+          "prefix": 184
+        },
+        {
+          "file": "demo/showcase/3_charts_kitchensink.oui",
+          "prefix": 185
+        },
+        {
+          "file": "demo/showcase/4_ai_prompt.oui",
+          "prefix": 180
+        },
+        {
+          "file": "demo/showcase/4_ai_prompt.oui",
+          "prefix": 181
+        },
+        {
+          "file": "demo/showcase/4_ai_prompt.oui",
+          "prefix": 182
+        },
+        {
+          "file": "demo/showcase/4_ai_prompt.oui",
+          "prefix": 183
+        },
+        {
+          "file": "demo/showcase/4_ai_prompt.oui",
+          "prefix": 184
+        },
+        {
+          "file": "demo/showcase/4_ai_prompt.oui",
+          "prefix": 185
+        }
+      ],
+      "differences": [
+        {
+          "file": "tests/fixtures/1.0/streaming/001-worked-example/chunks.json",
+          "prefix": 122,
+          "fields": [
+            "unresolved"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/streaming/001-worked-example/chunks.json",
+          "prefix": 130,
+          "fields": [
+            "unresolved"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/streaming/003-multiline-ternary-across-chunks/chunks.json",
+          "prefix": 37,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/streaming/003-multiline-ternary-across-chunks/chunks.json",
+          "prefix": 38,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/streaming/003-multiline-ternary-across-chunks/chunks.json",
+          "prefix": 39,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/streaming/003-multiline-ternary-across-chunks/chunks.json",
+          "prefix": 40,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/streaming/003-multiline-ternary-across-chunks/chunks.json",
+          "prefix": 41,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/streaming/003-multiline-ternary-across-chunks/chunks.json",
+          "prefix": 42,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/streaming/003-multiline-ternary-across-chunks/chunks.json",
+          "prefix": 43,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/streaming/003-multiline-ternary-across-chunks/chunks.json",
+          "prefix": 44,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/streaming/003-multiline-ternary-across-chunks/chunks.json",
+          "prefix": 45,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/streaming/003-multiline-ternary-across-chunks/chunks.json",
+          "prefix": 46,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/streaming/003-multiline-ternary-across-chunks/chunks.json",
+          "prefix": 47,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/streaming/003-multiline-ternary-across-chunks/chunks.json",
+          "prefix": 48,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/streaming/003-multiline-ternary-across-chunks/chunks.json",
+          "prefix": 49,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/streaming/003-multiline-ternary-across-chunks/chunks.json",
+          "prefix": 50,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/streaming/003-multiline-ternary-across-chunks/chunks.json",
+          "prefix": 51,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/streaming/003-multiline-ternary-across-chunks/chunks.json",
+          "prefix": 52,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/streaming/003-multiline-ternary-across-chunks/chunks.json",
+          "prefix": 53,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/streaming/003-multiline-ternary-across-chunks/chunks.json",
+          "prefix": 54,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/streaming/003-multiline-ternary-across-chunks/chunks.json",
+          "prefix": 55,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/streaming/003-multiline-ternary-across-chunks/chunks.json",
+          "prefix": 56,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/streaming/003-multiline-ternary-across-chunks/chunks.json",
+          "prefix": 57,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/streaming/005-fence-arrives-late/chunks.json",
+          "prefix": 16,
+          "fields": [
+            "incomplete"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/streaming/005-fence-arrives-late/chunks.json",
+          "prefix": 17,
+          "fields": [
+            "incomplete"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/streaming/005-fence-arrives-late/chunks.json",
+          "prefix": 18,
+          "fields": [
+            "incomplete"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/streaming/005-fence-arrives-late/chunks.json",
+          "prefix": 19,
+          "fields": [
+            "incomplete"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/streaming/005-fence-arrives-late/chunks.json",
+          "prefix": 20,
+          "fields": [
+            "incomplete"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/streaming/005-fence-arrives-late/chunks.json",
+          "prefix": 21,
+          "fields": [
+            "incomplete"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/streaming/005-fence-arrives-late/chunks.json",
+          "prefix": 22,
+          "fields": [
+            "incomplete"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/streaming/005-fence-arrives-late/chunks.json",
+          "prefix": 23,
+          "fields": [
+            "incomplete"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/grammar/003-fence-multiple-joined/input.oui",
+          "prefix": 15,
+          "fields": [
+            "incomplete"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/grammar/003-fence-multiple-joined/input.oui",
+          "prefix": 16,
+          "fields": [
+            "incomplete"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/grammar/003-fence-multiple-joined/input.oui",
+          "prefix": 17,
+          "fields": [
+            "incomplete"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/grammar/003-fence-multiple-joined/input.oui",
+          "prefix": 18,
+          "fields": [
+            "incomplete"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/grammar/003-fence-multiple-joined/input.oui",
+          "prefix": 19,
+          "fields": [
+            "incomplete"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/grammar/003-fence-multiple-joined/input.oui",
+          "prefix": 20,
+          "fields": [
+            "incomplete"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/grammar/003-fence-multiple-joined/input.oui",
+          "prefix": 21,
+          "fields": [
+            "incomplete"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/grammar/003-fence-multiple-joined/input.oui",
+          "prefix": 22,
+          "fields": [
+            "incomplete"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/001-kind-classify/input.oui",
+          "prefix": 81,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/001-kind-classify/input.oui",
+          "prefix": 82,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/001-kind-classify/input.oui",
+          "prefix": 83,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/001-kind-classify/input.oui",
+          "prefix": 84,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/001-kind-classify/input.oui",
+          "prefix": 85,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/001-kind-classify/input.oui",
+          "prefix": 86,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/001-kind-classify/input.oui",
+          "prefix": 87,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/001-kind-classify/input.oui",
+          "prefix": 88,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/001-kind-classify/input.oui",
+          "prefix": 89,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/001-kind-classify/input.oui",
+          "prefix": 164,
+          "fields": [
+            "unresolved"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/008-builtin-sort-locale/input.oui",
+          "prefix": 110,
+          "fields": [
+            "unresolved"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/008-builtin-sort-locale/input.oui",
+          "prefix": 148,
+          "fields": [
+            "unresolved"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/008-builtin-sort-locale/input.oui",
+          "prefix": 179,
+          "fields": [
+            "unresolved"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/008-builtin-sort-locale/input.oui",
+          "prefix": 205,
+          "fields": [
+            "unresolved"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/008-builtin-sort-locale/input.oui",
+          "prefix": 221,
+          "fields": [
+            "unresolved"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/010-function-registered/input.oui",
+          "prefix": 25,
+          "fields": [
+            "unresolved"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/010-function-registered/input.oui",
+          "prefix": 26,
+          "fields": [
+            "errors"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/010-function-registered/input.oui",
+          "prefix": 45,
+          "fields": [
+            "unresolved"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/010-function-registered/input.oui",
+          "prefix": 46,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/010-function-registered/input.oui",
+          "prefix": 47,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/010-function-registered/input.oui",
+          "prefix": 48,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/010-function-registered/input.oui",
+          "prefix": 49,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/010-function-registered/input.oui",
+          "prefix": 50,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/010-function-registered/input.oui",
+          "prefix": 51,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/010-function-registered/input.oui",
+          "prefix": 52,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/010-function-registered/input.oui",
+          "prefix": 53,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/010-function-registered/input.oui",
+          "prefix": 54,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/010-function-registered/input.oui",
+          "prefix": 55,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/010-function-registered/input.oui",
+          "prefix": 56,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/011-function-null-required-arg/input.oui",
+          "prefix": 45,
+          "fields": [
+            "unresolved"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/011-function-null-required-arg/input.oui",
+          "prefix": 46,
+          "fields": [
+            "errors"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/011-function-null-required-arg/input.oui",
+          "prefix": 47,
+          "fields": [
+            "errors"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/011-function-null-required-arg/input.oui",
+          "prefix": 76,
+          "fields": [
+            "unresolved"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/011-function-null-required-arg/input.oui",
+          "prefix": 77,
+          "fields": [
+            "errors"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/011-function-null-required-arg/input.oui",
+          "prefix": 102,
+          "fields": [
+            "unresolved"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/011-function-null-required-arg/input.oui",
+          "prefix": 103,
+          "fields": [
+            "errors"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/011-function-null-required-arg/input.oui",
+          "prefix": 104,
+          "fields": [
+            "errors"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/011-function-null-required-arg/input.oui",
+          "prefix": 113,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/011-function-null-required-arg/input.oui",
+          "prefix": 114,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/011-function-null-required-arg/input.oui",
+          "prefix": 115,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/011-function-null-required-arg/input.oui",
+          "prefix": 116,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/011-function-null-required-arg/input.oui",
+          "prefix": 117,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/011-function-null-required-arg/input.oui",
+          "prefix": 118,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/011-function-null-required-arg/input.oui",
+          "prefix": 119,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/011-function-null-required-arg/input.oui",
+          "prefix": 120,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/011-function-null-required-arg/input.oui",
+          "prefix": 121,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/011-function-null-required-arg/input.oui",
+          "prefix": 122,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/011-function-null-required-arg/input.oui",
+          "prefix": 123,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/011-function-null-required-arg/input.oui",
+          "prefix": 124,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/011-function-null-required-arg/input.oui",
+          "prefix": 125,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/011-function-null-required-arg/input.oui",
+          "prefix": 126,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/011-function-null-required-arg/input.oui",
+          "prefix": 127,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/011-function-null-required-arg/input.oui",
+          "prefix": 128,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/011-function-null-required-arg/input.oui",
+          "prefix": 129,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/011-function-null-required-arg/input.oui",
+          "prefix": 130,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/012-kind-query-dollar-name/input.oui",
+          "prefix": 78,
+          "fields": [
+            "unresolved"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/012-kind-query-dollar-name/input.oui",
+          "prefix": 86,
+          "fields": [
+            "errors"
+          ]
+        },
+        {
+          "file": "demo/showcase/1_hangar_director.oui",
+          "prefix": 487,
+          "fields": [
+            "unresolved"
+          ]
+        },
+        {
+          "file": "demo/showcase/1_hangar_director.oui",
+          "prefix": 497,
+          "fields": [
+            "unresolved"
+          ]
+        },
+        {
+          "file": "demo/showcase/1_hangar_director.oui",
+          "prefix": 498,
+          "fields": [
+            "errors"
+          ]
+        },
+        {
+          "file": "demo/showcase/1_hangar_director.oui",
+          "prefix": 536,
+          "fields": [
+            "unresolved"
+          ]
+        },
+        {
+          "file": "demo/showcase/1_hangar_director.oui",
+          "prefix": 546,
+          "fields": [
+            "unresolved"
+          ]
+        },
+        {
+          "file": "demo/showcase/1_hangar_director.oui",
+          "prefix": 547,
+          "fields": [
+            "errors"
+          ]
+        },
+        {
+          "file": "demo/showcase/1_hangar_director.oui",
+          "prefix": 583,
+          "fields": [
+            "unresolved"
+          ]
+        },
+        {
+          "file": "demo/showcase/1_hangar_director.oui",
+          "prefix": 593,
+          "fields": [
+            "unresolved"
+          ]
+        },
+        {
+          "file": "demo/showcase/1_hangar_director.oui",
+          "prefix": 594,
+          "fields": [
+            "errors"
+          ]
+        },
+        {
+          "file": "demo/showcase/1_hangar_director.oui",
+          "prefix": 786,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "demo/showcase/1_hangar_director.oui",
+          "prefix": 787,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "demo/showcase/1_hangar_director.oui",
+          "prefix": 788,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "demo/showcase/1_hangar_director.oui",
+          "prefix": 789,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "demo/showcase/1_hangar_director.oui",
+          "prefix": 790,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "demo/showcase/1_hangar_director.oui",
+          "prefix": 791,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "demo/showcase/1_hangar_director.oui",
+          "prefix": 792,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "demo/showcase/1_hangar_director.oui",
+          "prefix": 793,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "demo/showcase/1_hangar_director.oui",
+          "prefix": 794,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "demo/showcase/1_hangar_director.oui",
+          "prefix": 795,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "demo/showcase/1_hangar_director.oui",
+          "prefix": 796,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "demo/showcase/1_hangar_director.oui",
+          "prefix": 797,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "demo/showcase/1_hangar_director.oui",
+          "prefix": 798,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "demo/showcase/1_hangar_director.oui",
+          "prefix": 862,
+          "fields": [
+            "unresolved"
+          ]
+        },
+        {
+          "file": "demo/showcase/1_hangar_director.oui",
+          "prefix": 871,
+          "fields": [
+            "unresolved"
+          ]
+        },
+        {
+          "file": "demo/showcase/1_hangar_director.oui",
+          "prefix": 872,
+          "fields": [
+            "errors"
+          ]
+        },
+        {
+          "file": "demo/showcase/1_hangar_director.oui",
+          "prefix": 920,
+          "fields": [
+            "unresolved"
+          ]
+        },
+        {
+          "file": "demo/showcase/1_hangar_director.oui",
+          "prefix": 929,
+          "fields": [
+            "unresolved"
+          ]
+        },
+        {
+          "file": "demo/showcase/1_hangar_director.oui",
+          "prefix": 930,
+          "fields": [
+            "errors"
+          ]
+        },
+        {
+          "file": "demo/showcase/1_hangar_director.oui",
+          "prefix": 976,
+          "fields": [
+            "unresolved"
+          ]
+        },
+        {
+          "file": "demo/showcase/1_hangar_director.oui",
+          "prefix": 985,
+          "fields": [
+            "unresolved"
+          ]
+        },
+        {
+          "file": "demo/showcase/1_hangar_director.oui",
+          "prefix": 986,
+          "fields": [
+            "errors"
+          ]
+        },
+        {
+          "file": "demo/showcase/1_hangar_director.oui",
+          "prefix": 1147,
+          "fields": [
+            "unresolved"
+          ]
+        },
+        {
+          "file": "demo/showcase/1_hangar_director.oui",
+          "prefix": 1153,
+          "fields": [
+            "unresolved"
+          ]
+        },
+        {
+          "file": "demo/showcase/1_hangar_director.oui",
+          "prefix": 1154,
+          "fields": [
+            "errors"
+          ]
+        },
+        {
+          "file": "demo/showcase/1_hangar_director.oui",
+          "prefix": 1199,
+          "fields": [
+            "unresolved"
+          ]
+        },
+        {
+          "file": "demo/showcase/1_hangar_director.oui",
+          "prefix": 1205,
+          "fields": [
+            "unresolved"
+          ]
+        },
+        {
+          "file": "demo/showcase/1_hangar_director.oui",
+          "prefix": 1206,
+          "fields": [
+            "errors"
+          ]
+        },
+        {
+          "file": "demo/showcase/1_hangar_director.oui",
+          "prefix": 1242,
+          "fields": [
+            "unresolved"
+          ]
+        },
+        {
+          "file": "demo/showcase/1_hangar_director.oui",
+          "prefix": 1248,
+          "fields": [
+            "unresolved"
+          ]
+        },
+        {
+          "file": "demo/showcase/1_hangar_director.oui",
+          "prefix": 1249,
+          "fields": [
+            "errors"
+          ]
+        },
+        {
+          "file": "demo/showcase/2_rpg_merchant.oui",
+          "prefix": 339,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "demo/showcase/2_rpg_merchant.oui",
+          "prefix": 340,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "demo/showcase/2_rpg_merchant.oui",
+          "prefix": 341,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "demo/showcase/2_rpg_merchant.oui",
+          "prefix": 342,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "demo/showcase/2_rpg_merchant.oui",
+          "prefix": 343,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "demo/showcase/2_rpg_merchant.oui",
+          "prefix": 344,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "demo/showcase/2_rpg_merchant.oui",
+          "prefix": 372,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "demo/showcase/2_rpg_merchant.oui",
+          "prefix": 373,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "demo/showcase/2_rpg_merchant.oui",
+          "prefix": 374,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "demo/showcase/2_rpg_merchant.oui",
+          "prefix": 375,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "demo/showcase/2_rpg_merchant.oui",
+          "prefix": 376,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "demo/showcase/2_rpg_merchant.oui",
+          "prefix": 377,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "demo/showcase/2_rpg_merchant.oui",
+          "prefix": 378,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "demo/showcase/2_rpg_merchant.oui",
+          "prefix": 1333,
+          "fields": [
+            "unresolved"
+          ]
+        },
+        {
+          "file": "demo/showcase/2_rpg_merchant.oui",
+          "prefix": 1408,
+          "fields": [
+            "unresolved"
+          ]
+        },
+        {
+          "file": "demo/showcase/2_rpg_merchant.oui",
+          "prefix": 1476,
+          "fields": [
+            "unresolved"
+          ]
+        },
+        {
+          "file": "demo/showcase/2_rpg_merchant.oui",
+          "prefix": 1548,
+          "fields": [
+            "unresolved"
+          ]
+        },
+        {
+          "file": "demo/showcase/4_ai_prompt.oui",
+          "prefix": 491,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "demo/showcase/4_ai_prompt.oui",
+          "prefix": 492,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "demo/showcase/4_ai_prompt.oui",
+          "prefix": 493,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "demo/showcase/4_ai_prompt.oui",
+          "prefix": 494,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "demo/showcase/4_ai_prompt.oui",
+          "prefix": 495,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "demo/showcase/4_ai_prompt.oui",
+          "prefix": 496,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "demo/showcase/4_ai_prompt.oui",
+          "prefix": 497,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "demo/showcase/4_ai_prompt.oui",
+          "prefix": 498,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "demo/showcase/4_ai_prompt.oui",
+          "prefix": 499,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "demo/showcase/4_ai_prompt.oui",
+          "prefix": 500,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "demo/showcase/4_ai_prompt.oui",
+          "prefix": 501,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "demo/showcase/4_ai_prompt.oui",
+          "prefix": 502,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "demo/showcase/4_ai_prompt.oui",
+          "prefix": 503,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "demo/showcase/4_ai_prompt.oui",
+          "prefix": 504,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "demo/showcase/4_ai_prompt.oui",
+          "prefix": 505,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "demo/showcase/4_ai_prompt.oui",
+          "prefix": 506,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "demo/showcase/4_ai_prompt.oui",
+          "prefix": 547,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "demo/showcase/4_ai_prompt.oui",
+          "prefix": 548,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "demo/showcase/4_ai_prompt.oui",
+          "prefix": 549,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "demo/showcase/4_ai_prompt.oui",
+          "prefix": 550,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "demo/showcase/4_ai_prompt.oui",
+          "prefix": 551,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "demo/showcase/4_ai_prompt.oui",
+          "prefix": 552,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "demo/showcase/4_ai_prompt.oui",
+          "prefix": 553,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "demo/showcase/4_ai_prompt.oui",
+          "prefix": 554,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "demo/showcase/4_ai_prompt.oui",
+          "prefix": 637,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "demo/showcase/4_ai_prompt.oui",
+          "prefix": 638,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "demo/showcase/4_ai_prompt.oui",
+          "prefix": 639,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "demo/showcase/4_ai_prompt.oui",
+          "prefix": 640,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "demo/showcase/4_ai_prompt.oui",
+          "prefix": 641,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "demo/showcase/4_ai_prompt.oui",
+          "prefix": 642,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "demo/showcase/4_ai_prompt.oui",
+          "prefix": 643,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "demo/showcase/4_ai_prompt.oui",
+          "prefix": 644,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "demo/showcase/4_ai_prompt.oui",
+          "prefix": 1017,
+          "fields": [
+            "unresolved"
+          ]
+        },
+        {
+          "file": "demo/showcase/4_ai_prompt.oui",
+          "prefix": 1091,
+          "fields": [
+            "unresolved"
+          ]
+        }
+      ]
+    },
+    {
+      "width": "word",
+      "total": 1352,
+      "finals": 24,
+      "raw": 63,
+      "artifacts": [
+        {
+          "file": "tests/fixtures/1.0/streaming/001-worked-example/chunks.json",
+          "prefix": 12
+        },
+        {
+          "file": "tests/fixtures/1.0/streaming/003-multiline-ternary-across-chunks/chunks.json",
+          "prefix": 19
+        },
+        {
+          "file": "tests/fixtures/1.0/streaming/005-fence-arrives-late/chunks.json",
+          "prefix": 35
+        },
+        {
+          "file": "tests/fixtures/1.0/streaming/006-truncated-string-escape/chunks.json",
+          "prefix": 12
+        },
+        {
+          "file": "tests/fixtures/1.0/grammar/003-fence-multiple-joined/input.oui",
+          "prefix": 34
+        },
+        {
+          "file": "tests/fixtures/1.0/grammar/004-comment-strip/input.oui",
+          "prefix": 12
+        },
+        {
+          "file": "tests/fixtures/1.0/grammar/005-lex-escapes/input.oui",
+          "prefix": 12
+        },
+        {
+          "file": "tests/fixtures/1.0/grammar/006-lex-minus-and-skip/input.oui",
+          "prefix": 12
+        },
+        {
+          "file": "tests/fixtures/1.0/grammar/008-expr-precedence-and-keys/input.oui",
+          "prefix": 12
+        },
+        {
+          "file": "tests/fixtures/1.0/grammar/009-member-digits-field/input.oui",
+          "prefix": 12
+        },
+        {
+          "file": "tests/fixtures/1.0/grammar/010-roundtrip-tree/input.oui",
+          "prefix": 12
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/001-kind-classify/input.oui",
+          "prefix": 12
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/003-ref-cycle/input.oui",
+          "prefix": 12
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/004-duplicate-later-wins/input.oui",
+          "prefix": 12
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/005-op-coerce-values/input.oui",
+          "prefix": 12
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/006-member-pluck-and-null/input.oui",
+          "prefix": 12
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/008-builtin-sort-locale/input.oui",
+          "prefix": 12
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/010-function-registered/input.oui",
+          "prefix": 12
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/011-function-null-required-arg/input.oui",
+          "prefix": 12
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/012-kind-query-dollar-name/input.oui",
+          "prefix": 58
+        },
+        {
+          "file": "demo/showcase/1_hangar_director.oui",
+          "prefix": 166
+        },
+        {
+          "file": "demo/showcase/2_rpg_merchant.oui",
+          "prefix": 188
+        },
+        {
+          "file": "demo/showcase/3_charts_kitchensink.oui",
+          "prefix": 184
+        },
+        {
+          "file": "demo/showcase/4_ai_prompt.oui",
+          "prefix": 184
+        }
+      ],
+      "differences": [
+        {
+          "file": "tests/fixtures/1.0/streaming/001-worked-example/chunks.json",
+          "prefix": 122,
+          "fields": [
+            "unresolved"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/streaming/001-worked-example/chunks.json",
+          "prefix": 130,
+          "fields": [
+            "unresolved"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/streaming/003-multiline-ternary-across-chunks/chunks.json",
+          "prefix": 37,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/streaming/003-multiline-ternary-across-chunks/chunks.json",
+          "prefix": 41,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/streaming/003-multiline-ternary-across-chunks/chunks.json",
+          "prefix": 51,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/streaming/005-fence-arrives-late/chunks.json",
+          "prefix": 22,
+          "fields": [
+            "incomplete"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/grammar/003-fence-multiple-joined/input.oui",
+          "prefix": 21,
+          "fields": [
+            "incomplete"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/001-kind-classify/input.oui",
+          "prefix": 86,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/001-kind-classify/input.oui",
+          "prefix": 164,
+          "fields": [
+            "unresolved"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/008-builtin-sort-locale/input.oui",
+          "prefix": 110,
+          "fields": [
+            "unresolved"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/008-builtin-sort-locale/input.oui",
+          "prefix": 148,
+          "fields": [
+            "unresolved"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/008-builtin-sort-locale/input.oui",
+          "prefix": 179,
+          "fields": [
+            "unresolved"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/008-builtin-sort-locale/input.oui",
+          "prefix": 205,
+          "fields": [
+            "unresolved"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/008-builtin-sort-locale/input.oui",
+          "prefix": 221,
+          "fields": [
+            "unresolved"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/010-function-registered/input.oui",
+          "prefix": 25,
+          "fields": [
+            "unresolved"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/010-function-registered/input.oui",
+          "prefix": 45,
+          "fields": [
+            "unresolved"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/010-function-registered/input.oui",
+          "prefix": 48,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/010-function-registered/input.oui",
+          "prefix": 51,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/011-function-null-required-arg/input.oui",
+          "prefix": 45,
+          "fields": [
+            "unresolved"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/011-function-null-required-arg/input.oui",
+          "prefix": 76,
+          "fields": [
+            "unresolved"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/011-function-null-required-arg/input.oui",
+          "prefix": 102,
+          "fields": [
+            "unresolved"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/011-function-null-required-arg/input.oui",
+          "prefix": 118,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/011-function-null-required-arg/input.oui",
+          "prefix": 126,
+          "fields": [
+            "errors",
+            "tree"
+          ]
+        },
+        {
+          "file": "tests/fixtures/1.0/evaluation/012-kind-query-dollar-name/input.oui",
+          "prefix": 78,
+          "fields": [
+            "unresolved"
+          ]
+        },
+        {
+          "file": "demo/showcase/1_hangar_director.oui",
+          "prefix": 497,
+          "fields": [
+            "unresolved"
+          ]
+        },
+        {
+          "file": "demo/showcase/1_hangar_director.oui",
+          "prefix": 546,
+          "fields": [
+            "unresolved"
+          ]
+        },
+        {
+          "file": "demo/showcase/1_hangar_director.oui",
+          "prefix": 593,
+          "fields": [
+            "unresolved"
+          ]
+        },
+        {
+          "file": "demo/showcase/1_hangar_director.oui",
+          "prefix": 871,
+          "fields": [
+            "unresolved"
+          ]
+        },
+        {
+          "file": "demo/showcase/1_hangar_director.oui",
+          "prefix": 929,
+          "fields": [
+            "unresolved"
+          ]
+        },
+        {
+          "file": "demo/showcase/1_hangar_director.oui",
+          "prefix": 985,
+          "fields": [
+            "unresolved"
+          ]
+        },
+        {
+          "file": "demo/showcase/1_hangar_director.oui",
+          "prefix": 1153,
+          "fields": [
+            "unresolved"
+          ]
+        },
+        {
+          "file": "demo/showcase/1_hangar_director.oui",
+          "prefix": 1205,
+          "fields": [
+            "unresolved"
+          ]
+        },
+        {
+          "file": "demo/showcase/1_hangar_director.oui",
+          "prefix": 1248,
+          "fields": [
+            "unresolved"
+          ]
+        },
+        {
+          "file": "demo/showcase/2_rpg_merchant.oui",
+          "prefix": 1333,
+          "fields": [
+            "unresolved"
+          ]
+        },
+        {
+          "file": "demo/showcase/2_rpg_merchant.oui",
+          "prefix": 1408,
+          "fields": [
+            "unresolved"
+          ]
+        },
+        {
+          "file": "demo/showcase/2_rpg_merchant.oui",
+          "prefix": 1476,
+          "fields": [
+            "unresolved"
+          ]
+        },
+        {
+          "file": "demo/showcase/2_rpg_merchant.oui",
+          "prefix": 1548,
+          "fields": [
+            "unresolved"
+          ]
+        },
+        {
+          "file": "demo/showcase/4_ai_prompt.oui",
+          "prefix": 1017,
+          "fields": [
+            "unresolved"
+          ]
+        },
+        {
+          "file": "demo/showcase/4_ai_prompt.oui",
+          "prefix": 1091,
+          "fields": [
+            "unresolved"
+          ]
+        }
+      ]
+    }
+  ],
+  "total": 24088,
+  "missed": 62,
+  "isolated": [
+    {
+      "file": "tests/fixtures/1.0/evaluation/008-builtin-sort-locale/input.oui",
+      "prefix": 179,
+      "changed": [
+        "unresolved"
+      ],
+      "neighbors": [
+        {
+          "prefix": 178,
+          "before": "0\", \"9\", \"100\"], \"\"), @Sor",
+          "after": "t(rows, \"n\", \"de",
+          "changed": [],
+          "reference": [
+            "Sor"
+          ],
+          "godot": [
+            "Sor"
+          ]
+        },
+        {
+          "prefix": 179,
+          "before": "0\", \"9\", \"100\"], \"\"), @Sort",
+          "after": "(rows, \"n\", \"de",
+          "changed": [
+            "unresolved"
+          ],
+          "reference": [
+            "Sort"
+          ],
+          "godot": []
+        },
+        {
+          "prefix": 180,
+          "before": "0\", \"9\", \"100\"], \"\"), @Sort(",
+          "after": "rows, \"n\", \"de",
+          "changed": [],
+          "reference": [],
+          "godot": []
+        }
+      ],
+      "caught": true
+    },
+    {
+      "file": "tests/fixtures/1.0/evaluation/008-builtin-sort-locale/input.oui",
+      "prefix": 205,
+      "changed": [
+        "unresolved"
+      ],
+      "neighbors": [
+        {
+          "prefix": 204,
+          "before": "t(rows, \"n\", \"desc\"), @Sor",
+          "after": "t(\"x\", \"\"), @Sor",
+          "changed": [],
+          "reference": [
+            "Sor"
+          ],
+          "godot": [
+            "Sor"
+          ]
+        },
+        {
+          "prefix": 205,
+          "before": "t(rows, \"n\", \"desc\"), @Sort",
+          "after": "(\"x\", \"\"), @Sor",
+          "changed": [
+            "unresolved"
+          ],
+          "reference": [
+            "Sort"
+          ],
+          "godot": []
+        },
+        {
+          "prefix": 206,
+          "before": "t(rows, \"n\", \"desc\"), @Sort(",
+          "after": "\"x\", \"\"), @Sor",
+          "changed": [],
+          "reference": [],
+          "godot": []
+        }
+      ],
+      "caught": true
+    },
+    {
+      "file": "tests/fixtures/1.0/evaluation/008-builtin-sort-locale/input.oui",
+      "prefix": 221,
+      "changed": [
+        "unresolved"
+      ],
+      "neighbors": [
+        {
+          "prefix": 220,
+          "before": "sc\"), @Sort(\"x\", \"\"), @Sor",
+          "after": "t([{k: \"b\"}, {k:",
+          "changed": [],
+          "reference": [
+            "Sor"
+          ],
+          "godot": [
+            "Sor"
+          ]
+        },
+        {
+          "prefix": 221,
+          "before": "sc\"), @Sort(\"x\", \"\"), @Sort",
+          "after": "([{k: \"b\"}, {k:",
+          "changed": [
+            "unresolved"
+          ],
+          "reference": [
+            "Sort"
+          ],
+          "godot": []
+        },
+        {
+          "prefix": 222,
+          "before": "sc\"), @Sort(\"x\", \"\"), @Sort(",
+          "after": "[{k: \"b\"}, {k:",
+          "changed": [],
+          "reference": [],
+          "godot": []
+        }
+      ],
+      "caught": true
+    },
+    {
+      "file": "demo/showcase/1_hangar_director.oui",
+      "prefix": 487,
+      "changed": [
+        "unresolved"
+      ],
+      "neighbors": [
+        {
+          "prefix": 486,
+          "before": "\n      Button(\"Night\", @Se",
+          "after": "tWorldLight(\"nig",
+          "changed": [],
+          "reference": [
+            "Se"
+          ],
+          "godot": [
+            "Se"
+          ]
+        },
+        {
+          "prefix": 487,
+          "before": "\n      Button(\"Night\", @Set",
+          "after": "WorldLight(\"nig",
+          "changed": [
+            "unresolved"
+          ],
+          "reference": [
+            "Set"
+          ],
+          "godot": []
+        },
+        {
+          "prefix": 488,
+          "before": "\n      Button(\"Night\", @SetW",
+          "after": "orldLight(\"nig",
+          "changed": [],
+          "reference": [
+            "SetW"
+          ],
+          "godot": [
+            "SetW"
+          ]
+        }
+      ],
+      "caught": false
+    },
+    {
+      "file": "demo/showcase/1_hangar_director.oui",
+      "prefix": 583,
+      "changed": [
+        "unresolved"
+      ],
+      "neighbors": [
+        {
+          "prefix": 582,
+          "before": "),\n      Button(\"Day\", @Se",
+          "after": "tWorldLight(\"day",
+          "changed": [],
+          "reference": [
+            "Se"
+          ],
+          "godot": [
+            "Se"
+          ]
+        },
+        {
+          "prefix": 583,
+          "before": "),\n      Button(\"Day\", @Set",
+          "after": "WorldLight(\"day",
+          "changed": [
+            "unresolved"
+          ],
+          "reference": [
+            "Set"
+          ],
+          "godot": []
+        },
+        {
+          "prefix": 584,
+          "before": "),\n      Button(\"Day\", @SetW",
+          "after": "orldLight(\"day",
+          "changed": [],
+          "reference": [
+            "SetW"
+          ],
+          "godot": [
+            "SetW"
+          ]
+        }
+      ],
+      "caught": false
+    },
+    {
+      "file": "demo/showcase/1_hangar_director.oui",
+      "prefix": 1147,
+      "changed": [
+        "unresolved"
+      ],
+      "neighbors": [
+        {
+          "prefix": 1146,
+          "before": "   Button(\"Wide View\", @Se",
+          "after": "tCamera(\"wide\"))",
+          "changed": [],
+          "reference": [
+            "Se"
+          ],
+          "godot": [
+            "Se"
+          ]
+        },
+        {
+          "prefix": 1147,
+          "before": "   Button(\"Wide View\", @Set",
+          "after": "Camera(\"wide\"))",
+          "changed": [
+            "unresolved"
+          ],
+          "reference": [
+            "Set"
+          ],
+          "godot": []
+        },
+        {
+          "prefix": 1148,
+          "before": "   Button(\"Wide View\", @SetC",
+          "after": "amera(\"wide\"))",
+          "changed": [],
+          "reference": [
+            "SetC"
+          ],
+          "godot": [
+            "SetC"
+          ]
+        }
+      ],
+      "caught": false
+    },
+    {
+      "file": "demo/showcase/1_hangar_director.oui",
+      "prefix": 1199,
+      "changed": [
+        "unresolved"
+      ],
+      "neighbors": [
+        {
+          "prefix": 1198,
+          "before": "tton(\"Zoom 3D Screen\", @Se",
+          "after": "tCamera(\"zoom\"))",
+          "changed": [],
+          "reference": [
+            "Se"
+          ],
+          "godot": [
+            "Se"
+          ]
+        },
+        {
+          "prefix": 1199,
+          "before": "tton(\"Zoom 3D Screen\", @Set",
+          "after": "Camera(\"zoom\"))",
+          "changed": [
+            "unresolved"
+          ],
+          "reference": [
+            "Set"
+          ],
+          "godot": []
+        },
+        {
+          "prefix": 1200,
+          "before": "tton(\"Zoom 3D Screen\", @SetC",
+          "after": "amera(\"zoom\"))",
+          "changed": [],
+          "reference": [
+            "SetC"
+          ],
+          "godot": [
+            "SetC"
+          ]
+        }
+      ],
+      "caught": false
+    },
+    {
+      "file": "demo/showcase/2_rpg_merchant.oui",
+      "prefix": 1333,
+      "changed": [
+        "unresolved"
+      ],
+      "neighbors": [
+        {
+          "prefix": 1332,
+          "before": "utton(\"Buy Ion Lance\", @Se",
+          "after": "t($credits, $cre",
+          "changed": [],
+          "reference": [
+            "Se"
+          ],
+          "godot": [
+            "Se"
+          ]
+        },
+        {
+          "prefix": 1333,
+          "before": "utton(\"Buy Ion Lance\", @Set",
+          "after": "($credits, $cre",
+          "changed": [
+            "unresolved"
+          ],
+          "reference": [
+            "Set"
+          ],
+          "godot": []
+        },
+        {
+          "prefix": 1334,
+          "before": "utton(\"Buy Ion Lance\", @Set(",
+          "after": "$credits, $cre",
+          "changed": [],
+          "reference": [],
+          "godot": []
+        }
+      ],
+      "caught": true
+    },
+    {
+      "file": "demo/showcase/4_ai_prompt.oui",
+      "prefix": 1091,
+      "changed": [
+        "unresolved"
+      ],
+      "neighbors": [
+        {
+          "prefix": 1090,
+          "before": "utton(\"Open Docs\", @OpenUr",
+          "after": "l(\"https://docs.",
+          "changed": [],
+          "reference": [
+            "OpenUr"
+          ],
+          "godot": [
+            "OpenUr"
+          ]
+        },
+        {
+          "prefix": 1091,
+          "before": "utton(\"Open Docs\", @OpenUrl",
+          "after": "(\"https://docs.",
+          "changed": [
+            "unresolved"
+          ],
+          "reference": [
+            "OpenUrl"
+          ],
+          "godot": []
+        },
+        {
+          "prefix": 1092,
+          "before": "utton(\"Open Docs\", @OpenUrl(",
+          "after": "\"https://docs.",
+          "changed": [],
+          "reference": [],
+          "godot": []
+        }
+      ],
+      "caught": true
+    }
+  ],
+  "checked": [
+    {
+      "caught": true,
+      "field": "unresolved",
+      "file": "demo/showcase/2_rpg_merchant.oui",
+      "prefix": 1333,
+      "reason": "@Set before \"(\": reference keeps \"Set\" unresolved, Godot clears it as a known action. The word run ends at \"Set\" because \"(\" is non-word.",
+      "valid": true
+    },
+    {
+      "caught": false,
+      "field": "unresolved",
+      "file": "demo/showcase/1_hangar_director.oui",
+      "prefix": 487,
+      "reason": "Inside @SetWorldLight: at \"@Set\" before \"W\", reference has \"Set\", Godot has []. The word run continues through \"SetWorldLight\".",
+      "valid": true
+    },
+    {
+      "caught": true,
+      "field": "unresolved",
+      "file": "tests/fixtures/1.0/evaluation/008-builtin-sort-locale/input.oui",
+      "prefix": 179,
+      "reason": "@Sort before \"(\": reference has \"Sort\", Godot has []. The word run ends at \"Sort\" because \"(\" is non-word.",
+      "valid": true
+    },
+    {
+      "caught": false,
+      "field": "unresolved",
+      "file": "demo/showcase/1_hangar_director.oui",
+      "prefix": 1147,
+      "reason": "Inside @SetCamera: at \"@Set\" before \"C\", reference has \"Set\", Godot has []. The word run continues through \"SetCamera\".",
+      "valid": true
+    }
+  ],
+  "verified": 4,
+  "wordHits": 5,
+  "projected": [
+    {
+      "file": "tests/fixtures/1.0/streaming/001-worked-example/chunks.json",
+      "prefix": 122,
+      "changed": [
+        "unresolved"
+      ]
+    },
+    {
+      "file": "tests/fixtures/1.0/streaming/001-worked-example/chunks.json",
+      "prefix": 130,
+      "changed": [
+        "unresolved"
+      ]
+    },
+    {
+      "file": "tests/fixtures/1.0/evaluation/001-kind-classify/input.oui",
+      "prefix": 164,
+      "changed": [
+        "unresolved"
+      ]
+    },
+    {
+      "file": "tests/fixtures/1.0/evaluation/008-builtin-sort-locale/input.oui",
+      "prefix": 110,
+      "changed": [
+        "unresolved"
+      ]
+    },
+    {
+      "file": "tests/fixtures/1.0/evaluation/008-builtin-sort-locale/input.oui",
+      "prefix": 148,
+      "changed": [
+        "unresolved"
+      ]
+    },
+    {
+      "file": "tests/fixtures/1.0/evaluation/008-builtin-sort-locale/input.oui",
+      "prefix": 179,
+      "changed": [
+        "unresolved"
+      ]
+    },
+    {
+      "file": "tests/fixtures/1.0/evaluation/008-builtin-sort-locale/input.oui",
+      "prefix": 205,
+      "changed": [
+        "unresolved"
+      ]
+    },
+    {
+      "file": "tests/fixtures/1.0/evaluation/008-builtin-sort-locale/input.oui",
+      "prefix": 221,
+      "changed": [
+        "unresolved"
+      ]
+    },
+    {
+      "file": "tests/fixtures/1.0/evaluation/010-function-registered/input.oui",
+      "prefix": 25,
+      "changed": [
+        "unresolved"
+      ]
+    },
+    {
+      "file": "tests/fixtures/1.0/evaluation/010-function-registered/input.oui",
+      "prefix": 45,
+      "changed": [
+        "unresolved"
+      ]
+    },
+    {
+      "file": "tests/fixtures/1.0/evaluation/011-function-null-required-arg/input.oui",
+      "prefix": 45,
+      "changed": [
+        "unresolved"
+      ]
+    },
+    {
+      "file": "tests/fixtures/1.0/evaluation/011-function-null-required-arg/input.oui",
+      "prefix": 76,
+      "changed": [
+        "unresolved"
+      ]
+    },
+    {
+      "file": "tests/fixtures/1.0/evaluation/011-function-null-required-arg/input.oui",
+      "prefix": 102,
+      "changed": [
+        "unresolved"
+      ]
+    },
+    {
+      "file": "tests/fixtures/1.0/evaluation/012-kind-query-dollar-name/input.oui",
+      "prefix": 78,
+      "changed": [
+        "unresolved"
+      ]
+    },
+    {
+      "file": "demo/showcase/1_hangar_director.oui",
+      "prefix": 487,
+      "changed": [
+        "unresolved"
+      ]
+    },
+    {
+      "file": "demo/showcase/1_hangar_director.oui",
+      "prefix": 492,
+      "changed": []
+    },
+    {
+      "file": "demo/showcase/1_hangar_director.oui",
+      "prefix": 497,
+      "changed": [
+        "unresolved"
+      ]
+    },
+    {
+      "file": "demo/showcase/1_hangar_director.oui",
+      "prefix": 536,
+      "changed": [
+        "unresolved"
+      ]
+    },
+    {
+      "file": "demo/showcase/1_hangar_director.oui",
+      "prefix": 541,
+      "changed": []
+    },
+    {
+      "file": "demo/showcase/1_hangar_director.oui",
+      "prefix": 546,
+      "changed": [
+        "unresolved"
+      ]
+    },
+    {
+      "file": "demo/showcase/1_hangar_director.oui",
+      "prefix": 583,
+      "changed": [
+        "unresolved"
+      ]
+    },
+    {
+      "file": "demo/showcase/1_hangar_director.oui",
+      "prefix": 588,
+      "changed": []
+    },
+    {
+      "file": "demo/showcase/1_hangar_director.oui",
+      "prefix": 593,
+      "changed": [
+        "unresolved"
+      ]
+    },
+    {
+      "file": "demo/showcase/1_hangar_director.oui",
+      "prefix": 862,
+      "changed": [
+        "unresolved"
+      ]
+    },
+    {
+      "file": "demo/showcase/1_hangar_director.oui",
+      "prefix": 871,
+      "changed": [
+        "unresolved"
+      ]
+    },
+    {
+      "file": "demo/showcase/1_hangar_director.oui",
+      "prefix": 920,
+      "changed": [
+        "unresolved"
+      ]
+    },
+    {
+      "file": "demo/showcase/1_hangar_director.oui",
+      "prefix": 925,
+      "changed": []
+    },
+    {
+      "file": "demo/showcase/1_hangar_director.oui",
+      "prefix": 929,
+      "changed": [
+        "unresolved"
+      ]
+    },
+    {
+      "file": "demo/showcase/1_hangar_director.oui",
+      "prefix": 976,
+      "changed": [
+        "unresolved"
+      ]
+    },
+    {
+      "file": "demo/showcase/1_hangar_director.oui",
+      "prefix": 981,
+      "changed": []
+    },
+    {
+      "file": "demo/showcase/1_hangar_director.oui",
+      "prefix": 985,
+      "changed": [
+        "unresolved"
+      ]
+    },
+    {
+      "file": "demo/showcase/1_hangar_director.oui",
+      "prefix": 1147,
+      "changed": [
+        "unresolved"
+      ]
+    },
+    {
+      "file": "demo/showcase/1_hangar_director.oui",
+      "prefix": 1153,
+      "changed": [
+        "unresolved"
+      ]
+    },
+    {
+      "file": "demo/showcase/1_hangar_director.oui",
+      "prefix": 1199,
+      "changed": [
+        "unresolved"
+      ]
+    },
+    {
+      "file": "demo/showcase/1_hangar_director.oui",
+      "prefix": 1205,
+      "changed": [
+        "unresolved"
+      ]
+    },
+    {
+      "file": "demo/showcase/1_hangar_director.oui",
+      "prefix": 1242,
+      "changed": [
+        "unresolved"
+      ]
+    },
+    {
+      "file": "demo/showcase/1_hangar_director.oui",
+      "prefix": 1248,
+      "changed": [
+        "unresolved"
+      ]
+    },
+    {
+      "file": "demo/showcase/2_rpg_merchant.oui",
+      "prefix": 1333,
+      "changed": [
+        "unresolved"
+      ]
+    },
+    {
+      "file": "demo/showcase/2_rpg_merchant.oui",
+      "prefix": 1408,
+      "changed": [
+        "unresolved"
+      ]
+    },
+    {
+      "file": "demo/showcase/2_rpg_merchant.oui",
+      "prefix": 1476,
+      "changed": [
+        "unresolved"
+      ]
+    },
+    {
+      "file": "demo/showcase/2_rpg_merchant.oui",
+      "prefix": 1539,
+      "changed": []
+    },
+    {
+      "file": "demo/showcase/2_rpg_merchant.oui",
+      "prefix": 1548,
+      "changed": [
+        "unresolved"
+      ]
+    },
+    {
+      "file": "demo/showcase/4_ai_prompt.oui",
+      "prefix": 1008,
+      "changed": []
+    },
+    {
+      "file": "demo/showcase/4_ai_prompt.oui",
+      "prefix": 1017,
+      "changed": [
+        "unresolved"
+      ]
+    },
+    {
+      "file": "demo/showcase/4_ai_prompt.oui",
+      "prefix": 1088,
+      "changed": []
+    },
+    {
+      "file": "demo/showcase/4_ai_prompt.oui",
+      "prefix": 1091,
+      "changed": [
+        "unresolved"
+      ]
+    }
+  ],
+  "projectedHits": 9
+}
