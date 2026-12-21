@@ -97,6 +97,17 @@ func current_result() -> Dictionary:
 	return rt.result
 
 
+func set_external_state(state_name: String, value: Variant) -> void:
+	if rt == null or not rt.state.has(state_name):
+		return
+	if rt.state[state_name] == value:
+		return
+	rt.state[state_name] = value
+	_prev_state[state_name] = value
+	rt._reevaluate(false)
+	_rebuild_now()
+
+
 # ---------------------------------------------------------------------------
 # Rebuild
 # ---------------------------------------------------------------------------

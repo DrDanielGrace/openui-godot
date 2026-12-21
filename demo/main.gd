@@ -62,10 +62,37 @@ func _build_world() -> void:
 	world = Hangar.new()
 	add_child(world)
 	move_child(world, 0)
-	world.screen.world_command.connect(world.on_world_command)
-	world.screen.state_changed.connect(world.on_state_changed)
+	world.screen.world_command.connect(_on_world_command)
+	world.screen.state_changed.connect(func(k, v): _sync_state(k, v, "3d"))
 	sfx = SFX.new()
 	add_child(sfx)
+
+
+var _syncing_state := false
+
+
+func _sync_state(k: String, v: Variant, origin: String) -> void:
+	if _syncing_state:
+		return
+	_syncing_state = true
+	world.on_state_changed(k, v)
+	if origin != "2d" and renderer2d != null:
+		renderer2d.set_external_state(k, v)
+	if origin != "3d" and world != null and world.screen != null and world.screen.renderer != null:
+		world.screen.renderer.set_external_state(k, v)
+	_syncing_state = false
+
+
+func _on_world_command(cmd: String, params: Dictionary) -> void:
+	world.on_world_command(cmd, params)
+	match cmd:
+		"SetWorldLight":
+			match str(params.get("mode", "")):
+				"day": _sync_state("$sun_elevation", 55.0, "world")
+				"sunset": _sync_state("$sun_elevation", 9.0, "world")
+				"night": _sync_state("$sun_elevation", -12.0, "world")
+		"SetThrusters":
+			_sync_state("$thruster_power", clampf(float(params.get("power", 0)), 0.0, 100.0), "world")
 
 
 func _pill(text: String) -> Button:
@@ -134,8 +161,8 @@ func _build_dock() -> void:
 	dock.add_child(scroll)
 	renderer2d = Renderer.new()
 	renderer2d.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	renderer2d.world_command.connect(world.on_world_command)
-	renderer2d.state_changed.connect(world.on_state_changed)
+	renderer2d.world_command.connect(_on_world_command)
+	renderer2d.state_changed.connect(func(k, v): _sync_state(k, v, "2d"))
 	renderer2d.parse_updated.connect(_on_parse_updated)
 	scroll.add_child(renderer2d)
 
