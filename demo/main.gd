@@ -38,6 +38,7 @@ var _source_text = ""
 
 
 func _ready() -> void:
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	theme = UITheme.build()
 	_build_world()
 	_build_top_bar()

@@ -26,10 +26,12 @@ func _ready() -> void:
 	viewport.transparent_bg = true
 	viewport.gui_embed_subwindows = true
 	viewport.handle_input_locally = false
+	viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	add_child(viewport)
 
 	var bg = ColorRect.new()
 	bg.color = Color(UITheme.INSET, 0.92)
+	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
 	viewport.add_child(bg)
 
@@ -87,36 +89,62 @@ func _ready() -> void:
 	trim.position = Vector3(0, 0.012, 0.02)
 	add_child(trim)
 
-	# Raycast input area over the panel face.
+	# Raycast input area over the panel face (for external Area3D raycasts).
 	var area = Area3D.new()
+	area.input_ray_pickable = true
 	var shape = CollisionShape3D.new()
 	var bs = BoxShape3D.new()
 	bs.size = Vector3(panel_size.x, panel_size.y, 0.08)
 	shape.shape = bs
 	area.add_child(shape)
 	area.position = Vector3(0, panel_size.y * 0.5, 0)
-	area.input_event.connect(_on_area_input)
 	add_child(area)
 
 
-func _on_area_input(_cam: Node, event: InputEvent, position: Vector3, _normal: Vector3, _shape_idx: int) -> void:
-	# World-space hit -> panel UV -> SubViewport pixel.
-	var local = to_local(position)
+func _unhandled_input(event: InputEvent) -> void:
+	if not visible or not is_inside_tree():
+		return
+	if not (event is InputEventMouseButton or event is InputEventMouseMotion):
+		return
+	var cam = get_viewport().get_camera_3d()
+	if cam == null:
+		return
+	var screen_pos: Vector2 = event.position
+	var ray_o = cam.project_ray_origin(screen_pos)
+	var ray_d = cam.project_ray_normal(screen_pos)
+	var inv = global_transform.affine_inverse()
+	var o = inv * ray_o
+	var d = inv.basis * ray_d
+	if absf(d.z) < 1e-5:
+		return
+	var t = -o.z / d.z
+	if t <= 0.0:
+		return
+	var local = o + d * t
+	var half_w = panel_size.x * 0.5
+	if local.x < -half_w or local.x > half_w or local.y < 0.0 or local.y > panel_size.y:
+		return
 	var uv = Vector2(
-		(local.x + panel_size.x * 0.5) / panel_size.x,
+		(local.x + half_w) / panel_size.x,
 		1.0 - (local.y / panel_size.y))
 	var px = uv * screen_size
 	if event is InputEventMouseButton:
 		var e = event as InputEventMouseButton
+		if e.button_index == MOUSE_BUTTON_RIGHT:
+			return  # Let right-drag orbit the 3D camera.
 		var ne = InputEventMouseButton.new()
 		ne.button_index = e.button_index
+		ne.button_mask = e.button_mask
 		ne.pressed = e.pressed
+		ne.double_click = e.double_click
 		ne.position = px
 		ne.global_position = px
 		viewport.push_input(ne, true)
+		get_viewport().set_input_as_handled()
 	elif event is InputEventMouseMotion:
 		var e = event as InputEventMouseMotion
 		var ne = InputEventMouseMotion.new()
+		ne.button_mask = e.button_mask
 		ne.position = px
 		ne.global_position = px
 		ne.relative = (px - _last_uv) if _last_uv.x >= 0 else Vector2.ZERO
