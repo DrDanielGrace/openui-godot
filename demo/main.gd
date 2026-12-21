@@ -200,7 +200,7 @@ func _build_prompt_bar() -> void:
 	prompt_bar.visible = false
 	add_child(prompt_bar)
 	prompt_edit = LineEdit.new()
-	prompt_edit.placeholder_text = "Describe a UI — e.g. 'thruster control deck' or 'merchant shop'…"
+	prompt_edit.placeholder_text = "Describe a UI, e.g. 'thruster control deck' or 'merchant shop'..."
 	prompt_edit.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	prompt_edit.text_submitted.connect(func(_t): _send_prompt())
 	prompt_bar.add_child(prompt_edit)
@@ -291,13 +291,13 @@ func _build_hint_bar() -> void:
 	vb.add_theme_constant_override("separation", 2)
 	bar.add_child(vb)
 	hint_status = Label.new()
-	hint_status.text = "⚡ Streaming OpenUI Lang 1.0 → 95 Native Godot Controls · 73 Builtins · 64/64 + 12/12 Spec"
+	hint_status.text = "Streaming OpenUI Lang 1.0 -> 95 Native Godot Controls | 73 Builtins | 64/64 + 12/12 Spec"
 	hint_status.add_theme_font_size_override("font_size", 12)
 	hint_status.add_theme_color_override("font_color", UITheme.EMERALD)
 	hint_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	vb.add_child(hint_status)
 	var hint = Label.new()
-	hint.text = "Drag right-click to orbit · Click the glowing 3D screen directly!"
+	hint.text = "Right-drag to orbit | Middle-drag or Shift+Right-drag to pan | Click the 3D screen directly"
 	hint.add_theme_font_size_override("font_size", 11)
 	hint.add_theme_color_override("font_color", UITheme.MUTED)
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -335,7 +335,7 @@ func _on_parse_updated(stats: Dictionary) -> void:
 		" · streaming" if stats.get("streaming", false) else "",
 	]
 	if hint_status != null:
-		hint_status.text = "⚡ %s OpenUI Lang 1.0 → 95 Native Godot Controls · 73 Builtins · %d FPS" % [
+		hint_status.text = "%s OpenUI Lang 1.0 -> 95 Native Godot Controls | 73 Builtins | %d FPS" % [
 			"Streaming" if stats.get("streaming", false) else "Rendered",
 			Engine.get_frames_per_second(),
 		]

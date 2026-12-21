@@ -1,4 +1,4 @@
-// OpenUI Lang 1.0 — Preset 4: Live AI Prompt fallback stream
+// OpenUI Lang 1.0: Preset 4 (Live AI Prompt fallback stream)
 // Prompt-matched demo program when no gateway key is configured.
 
 $orbit_inclination = 51.6
@@ -7,7 +7,7 @@ $readiness = 87
 root = Stack([
   Card("MISSION UPLINK", [
     CardHeader("OPENVI GATEWAY", "Streaming OpenUI Lang 1.0 → native Godot UI"),
-    Callout("No API key found — this is a prompt-matched local stream. Drop THESYS_API_KEY / OPENAI_API_KEY / OLLAMA_URL in .env for a live model.", "warn"),
+    Callout("No API key found, so this uses a local fallback stream. Add THESYS_API_KEY, OPENAI_API_KEY, or OLLAMA_URL in .env for a live model.", "warn"),
     Stack([
       Stat("ORBIT INC", $orbit_inclination, "", "deg"),
       Stat("READINESS", $readiness, "", "%"),

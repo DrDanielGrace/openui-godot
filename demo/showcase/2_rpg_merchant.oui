@@ -1,4 +1,4 @@
-// OpenUI Lang 1.0 — Preset 2: RPG Merchant & Loadout HUD
+// OpenUI Lang 1.0: Preset 2 (RPG Merchant & Loadout HUD)
 // Reactive $credits, Buy/Equip actions, RadarChart stats, comparison table.
 
 $credits = 420
@@ -39,6 +39,6 @@ root = Stack([
         Button("Request Quote", @ToAssistant("Quote me the Nova Drive loadout", $credits))
       ])
     ]),
-    Callout("Buy drops $credits live — the Stat, badge and your form state all update from one reactive store.", "ok")
+    Callout("Buying updates $credits live across the stat card, badges, and form from one reactive store.", "ok")
   ])
 ])

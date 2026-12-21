@@ -71,6 +71,7 @@ var _cam_pitch = 0.30
 var _cam_dist = 10.0
 var _cam_goal = {}
 var _orbiting = false
+var _panning = false
 
 const CAM_PRESETS = {
 	"wide": {"pos": Vector3(-4.5, 3.2, 8.6), "look": Vector3(0.5, 1.55, 0.0)},
@@ -389,15 +390,36 @@ func _input(event: InputEvent) -> void:
 	if event is InputEventMouseButton:
 		var e = event as InputEventMouseButton
 		if e.button_index == MOUSE_BUTTON_RIGHT:
-			_orbiting = e.pressed
+			if e.pressed:
+				_cam_goal = {}
+				if e.shift_pressed:
+					_panning = true
+					_orbiting = false
+				else:
+					_orbiting = true
+					_panning = false
+			else:
+				_orbiting = false
+				_panning = false
+		elif e.button_index == MOUSE_BUTTON_MIDDLE:
+			_panning = e.pressed
+			if e.pressed:
+				_cam_goal = {}
 		elif e.button_index == MOUSE_BUTTON_WHEEL_UP and e.pressed:
-			_cam_dist = clampf(_cam_dist * 0.9, 3.0, 22.0)
+			_cam_goal = {}
+			_cam_dist = clampf(_cam_dist * 0.9, 2.2, 22.0)
 		elif e.button_index == MOUSE_BUTTON_WHEEL_DOWN and e.pressed:
-			_cam_dist = clampf(_cam_dist * 1.1, 3.0, 22.0)
-	elif event is InputEventMouseMotion and _orbiting:
+			_cam_goal = {}
+			_cam_dist = clampf(_cam_dist * 1.1, 2.2, 22.0)
+	elif event is InputEventMouseMotion:
 		var e = event as InputEventMouseMotion
-		_cam_yaw -= e.relative.x * 0.005
-		_cam_pitch = clampf(_cam_pitch + e.relative.y * 0.005, -0.2, 1.35)
+		if _panning:
+			var scale = _cam_dist * 0.0016
+			_cam_target -= camera.global_transform.basis.x * (e.relative.x * scale)
+			_cam_target += camera.global_transform.basis.y * (e.relative.y * scale)
+		elif _orbiting:
+			_cam_yaw -= e.relative.x * 0.005
+			_cam_pitch = clampf(_cam_pitch + e.relative.y * 0.005, -0.35, 1.35)
 
 
 func _apply_sky() -> void:

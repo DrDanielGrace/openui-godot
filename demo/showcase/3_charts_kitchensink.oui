@@ -1,10 +1,10 @@
-// OpenUI Lang 1.0 — Preset 3: Native Vector Charts & Kitchen Sink
+// OpenUI Lang 1.0: Preset 3 (Native Vector Charts & Kitchen Sink)
 // All 6 _draw() vector charts + Tabs, Accordion, Table, TodoList, Form, CodeBlock.
 
 $sortie_count = 12
 
 root = Stack([
-  CardHeader("FLIGHT OPS TELEMETRY", "Six native anti-aliased _draw() vector charts — zero chart libraries"),
+  CardHeader("FLIGHT OPS TELEMETRY", "Six native anti-aliased _draw() vector charts with zero chart libraries"),
   Tabs([
     TabItem("Vector + Fun", [
       Stack([
@@ -19,8 +19,8 @@ root = Stack([
           {name: "Reviews", data: [[1, 2], [2, 4], [3, 6], [4, 6], [5, 8], [6, 10]]}
         ], "week", "count")
       ], "row", 12),
-      Flashcard("What renders OpenUI Lang here?", "Pure GDScript 4 — zero JavaScript."),
-      Celebration("Streaming complete — 64/64 spec!")
+      Flashcard("What renders OpenUI Lang here?", "Pure GDScript 4, zero JavaScript."),
+      Celebration("Streaming complete: 64/64 spec!")
     ]),
     TabItem("Charts", [
       Stack([
@@ -74,13 +74,13 @@ root = Stack([
       ])
     ]),
     TabItem("Spec", [
-      Markdown("## OpenUI Lang 1.0\nThis deck was **streamed token-by-token** into a pure GDScript parser running inside Godot 4.8 — `zero` JavaScript."),
+      Markdown("## OpenUI Lang 1.0\nThis deck was **streamed token-by-token** into a pure GDScript parser running inside Godot 4.8 with `zero` JavaScript."),
       CodeBlock("$power = 88\nroot = Stack([\n  Slider(\"Thrusters\", 0, 100, 1, $power)\n])", "openui"),
       List([
         ListItem("64/64 Level-1 conformance fixtures", "✅"),
         ListItem("12/12 Level-2 interaction fixtures", "✅"),
         ListItem("95 native components · 73 builtins", "🛠"),
-        ListItem("100% GDScript — no bridge", "⚡")
+        ListItem("100% GDScript, no bridge", "OK")
       ])
     ]),
   ])

@@ -61,8 +61,18 @@ func _ready() -> void:
 	mat.albedo_texture = viewport.get_texture()
 	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	panel.material_override = mat
-	panel.position = Vector3(0, panel_size.y * 0.5, 0)
+	panel.position = Vector3(0, panel_size.y * 0.5, 0.002)
 	add_child(panel)
+
+	# Back face: live double-sided projection so orbiting behind stays readable & interactive.
+	var back_panel = MeshInstance3D.new()
+	var back_quad = QuadMesh.new()
+	back_quad.size = panel_size
+	back_panel.mesh = back_quad
+	back_panel.material_override = mat
+	back_panel.position = Vector3(0, panel_size.y * 0.5, -0.058)
+	back_panel.rotation_degrees = Vector3(0, 180, 0)
+	add_child(back_panel)
 
 	var bezel = MeshInstance3D.new()
 	var box = BoxMesh.new()
@@ -124,14 +134,15 @@ func _unhandled_input(event: InputEvent) -> void:
 	var half_w = panel_size.x * 0.5
 	if local.x < -half_w or local.x > half_w or local.y < 0.0 or local.y > panel_size.y:
 		return
-	var uv = Vector2(
-		(local.x + half_w) / panel_size.x,
-		1.0 - (local.y / panel_size.y))
+	var u = (local.x + half_w) / panel_size.x
+	if d.z > 0.0:
+		u = 1.0 - u  # Clicking from behind the double-sided screen.
+	var uv = Vector2(u, 1.0 - (local.y / panel_size.y))
 	var px = uv * screen_size
 	if event is InputEventMouseButton:
 		var e = event as InputEventMouseButton
-		if e.button_index == MOUSE_BUTTON_RIGHT:
-			return  # Let right-drag orbit the 3D camera.
+		if e.button_index == MOUSE_BUTTON_RIGHT or e.button_index == MOUSE_BUTTON_MIDDLE:
+			return  # Let right-drag orbit and middle-drag pan the 3D camera.
 		var ne = InputEventMouseButton.new()
 		ne.button_index = e.button_index
 		ne.button_mask = e.button_mask
