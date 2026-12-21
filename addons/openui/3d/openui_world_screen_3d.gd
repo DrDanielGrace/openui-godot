@@ -109,7 +109,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	var cam = get_viewport().get_camera_3d()
 	if cam == null:
 		return
-	var screen_pos: Vector2 = event.position
+	var screen_pos: Vector2 = get_viewport().get_mouse_position()
 	var ray_o = cam.project_ray_origin(screen_pos)
 	var ray_d = cam.project_ray_normal(screen_pos)
 	var inv = global_transform.affine_inverse()
