@@ -1,5 +1,7 @@
 # openui-godot
 
+![OSS Club · Winter ’27](./oss-club-light.svg)
+
 **A pure GDScript OpenUI Lang 1.0 engine + native Godot 4 renderer.** Zero Node, zero Python, zero WebView, zero bridge — streaming AI-generated UI straight into real `Control` nodes and a diegetic in-world 3D holoscreen.
 
 ```bash
