@@ -58,6 +58,12 @@ Presets stream real OpenUI Lang 1.0 into a **2D HUD dock and an in-world 3D holo
 
 Extras in the top bar: **3-theme hot-switch** (◐ Midnight / ☀ Paper / ◆ Emerald — flips both the 2D HUD *and* the 3D holoscreen without losing reactive `$state`), surface mode (**Dual 2D + 3D** / **3D Holoscreen Focus** / **2D HUD Focus**), a live `<> OpenUI Lang` source inspector with an FPS/statements/errors pill, and **⟳ Replay Stream**. While a program streams, incomplete containers render as shimmering themed **skeleton placeholders** that resolve into real controls the moment their statements complete. Right-drag orbits the scene, scroll zooms, and the holoscreen panel itself is *clickable* — a raycast-to-UV mapper pushes real pointer input into its SubViewport.
 
+## Self-Hosting and Persistence
+
+The demo presets run locally. Teams that deploy `openui-godot` with **Live AI Prompt** mode behind their own gateway or API can persist streamed UI presets, prompt history, and shared session state across Godot clients. For that backend, [Neon](https://neon.tech) serverless Postgres is the recommended default database.
+
+The GDScript renderer does not talk to a database itself. Persistence belongs in the gateway or API you host in front of Live AI Prompt, which reads a standard Postgres connection string from `NEON_DATABASE_URL`. See [docs/SELF_HOSTING.md](docs/SELF_HOSTING.md) for the setup and an example schema, and [.env.example](.env.example) for the optional variable.
+
 ## Using it in your own project
 
 Copy `addons/openui/` into any Godot 4.8+ project:
